@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listen Up — Music player for Android</title>
+  <meta name="description" content="Listen Up is an Android music player with synced lyrics, local playlists, downloads, and background playback. No account required.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:title" content="Listen Up">
+  <meta property="og:description" content="Android music player with synced lyrics, local playlists, downloads, and background playback.">
+  <meta property="og:image" content="./assets/icon.png">
+  <link rel="icon" href="./assets/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-elevated: #141414;
+      --bg-panel: #1a1a1a;
+      --bg-soft: #111111;
+      --text: #f5f5f5;
+      --muted: #a1a1aa;
+      --muted2: #71717a;
+      --line: #262626;
+      --accent: #ff3b3b;
+      --accent-soft: rgba(255, 59, 59, 0.12);
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(10,10,10,0.82);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner {
+      width: min(var(--max), calc(100% - 48px)); margin: 0 auto;
+      min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; color: var(--muted); font-size: 14px; }
+    .nav-links a { text-decoration: none; transition: color .15s ease; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 20px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 15px;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease, color .15s ease;
+      border: 1px solid transparent; cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #ff5252; }
+    .btn-secondary { background: transparent; border-color: #333; color: var(--text); }
+    .btn-secondary:hover { border-color: #555; background: #141414; }
+    .btn svg { flex: 0 0 auto; }
+
+    /* Hero */
+    .hero { padding: 72px 0 32px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 32px; align-items: end;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600; color: #ff8f8f;
+      background: var(--accent-soft); padding: 7px 12px; border-radius: 999px;
+      margin-bottom: 22px; border: 1px solid rgba(255,59,59,0.15);
+    }
+    .eyebrow span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; display: inline-block; }
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 6vw, 72px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      max-width: 720px;
+    }
+    h1 .soft { color: #b3b3b8; }
+    .hero p.lead {
+      margin: 24px 0 0;
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.75;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .hero-meta {
+      margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px 24px;
+      color: var(--muted2); font-size: 14px;
+    }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta .dot { width: 4px; height: 4px; border-radius: 50%; background: #52525b; display: inline-block; }
+
+    /* Phone mockups */
+    .hero-visual {
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+    }
+    .glow {
+      position: absolute; width: 360px; height: 360px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,59,59,0.28) 0%, rgba(255,59,59,0.0) 72%);
+      filter: blur(10px); top: 30px; right: 60px; pointer-events: none;
+    }
+    .phone {
+      width: 272px;
+      background: #101011;
+      border: 1px solid #2a2a2d;
+      border-radius: 38px;
+      padding: 10px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03) inset;
+      position: relative;
+    }
+    .phone-screen {
+      background: #0a0a0a;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid #1f1f22;
+      min-height: 530px;
+      position: relative;
+    }
+    .phone-notch {
+      width: 96px; height: 28px; background: #101011; border-radius: 0 0 16px 16px;
+      margin: 0 auto; position: relative; z-index: 2;
+    }
+    .status {
+      display: flex; justify-content: space-between; padding: 8px 20px 0; font-size: 11px; font-weight: 600; color: #d4d4d8;
+      margin-top: -18px; position: relative; z-index: 1;
+    }
+    .mock-search { padding: 18px 18px 0; }
+    .mock-greet { font-size: 11px; color: #8a8a8f; margin-top: 6px; }
+    .mock-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 14px; }
+    .mock-searchbar {
+      background: #1a1a1c; border: 1px solid #2a2a2d; border-radius: 14px;
+      padding: 13px 14px; color: #71717a; font-size: 13px; display: flex; align-items: center; gap: 10px;
+    }
+    .mock-searchbar svg { flex: 0 0 auto; color: #8a8a8f; }
+    .mock-section { padding: 20px 18px 0; }
+    .mock-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .mock-section-title { font-size: 13px; font-weight: 700; color: #f5f5f5; }
+    .mock-section-more { font-size: 11px; color: #71717a; }
+    .mock-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .mock-chip { padding: 8px 12px; border-radius: 999px; background: #19191b; border: 1px solid #2a2a2d; font-size: 11px; color: #d4d4d8; }
+    .mock-chip.active { background: #2a1515; border-color: #5a2222; color: #ff8a8a; }
+    .track { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+    .track-art {
+      width: 44px; height: 44px; border-radius: 10px; flex: 0 0 auto;
+      display: grid; place-items: center; position: relative; overflow: hidden;
+    }
+    .track-art svg { width: 18px; height: 18px; color: rgba(255,255,255,0.75); }
+    .art-a { background: linear-gradient(135deg, #4a1f1f, #8a3333); }
+    .art-b { background: linear-gradient(135deg, #1d2d45, #355d8f); }
+    .art-c { background: linear-gradient(135deg, #3a331a, #7a6a2e); }
+    .art-d { background: linear-gradient(135deg, #1a3a2a, #2f7a58); }
+    .track-meta { min-width: 0; flex: 1; }
+    .track-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f0f0f0; }
+    .track-artist { font-size: 11px; color: #8a8a8f; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-time { font-size: 11px; color: #71717a; }
+    .mock-player-bar {
+      position: absolute; left: 10px; right: 10px; bottom: 10px;
+      background: #1a1a1c; border: 1px solid #2f2f33; border-radius: 20px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+    }
+    .mock-player-bar .bar-art { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg,#4a1f1f,#8a3333); flex: 0 0 auto; }
+    .mock-player-bar .bar-meta { flex: 1; min-width: 0; }
+    .mock-player-bar .bar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mock-player-bar .bar-artist { font-size: 10px; color: #8a8a8f; margin-top: 2px; }
+    .bar-play { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; flex: 0 0 auto; }
+    .phone-secondary {
+      position: absolute; right: 6px; bottom: -24px; width: 242px; transform: rotate(6deg); z-index: 0; opacity: 0.96;
+    }
+    .phone-main { position: relative; z-index: 2; transform: rotate(-4deg) translateX(-24px); }
+
+    /* Player screen mock */
+    .player-screen { padding: 14px 18px 18px; }
+    .player-top { display: flex; justify-content: space-between; align-items: center; color: #a1a1aa; font-size: 11px; margin-top: 4px; }
+    .player-top .pill { padding: 5px 10px; background: #1a1a1c; border-radius: 999px; border: 1px solid #2a2a2d; color: #d4d4d8; }
+    .player-art {
+      width: 100%; aspect-ratio: 1; border-radius: 22px; margin: 16px 0 16px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,120,120,0.35), transparent 35%),
+        linear-gradient(160deg, #4a2020 0%, #8a3a3a 38%, #241212 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .player-art::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.28), transparent 45%);
+    }
+    .player-art-inner {
+      width: 84px; height: 84px; border-radius: 24px; background: rgba(0,0,0,0.18);
+      display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(4px);
+      z-index: 1;
+    }
+    .player-art-inner img { width: 56px; height: 56px; border-radius: 14px; }
+    .player-song { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .player-artist { color: #a1a1aa; font-size: 13px; margin-top: 4px; }
+    .progress { margin-top: 18px; }
+    .progress-track { height: 4px; background: #2a2a2d; border-radius: 999px; overflow: hidden; }
+    .progress-fill { width: 42%; height: 100%; background: #fff; border-radius: 999px; }
+    .progress-times { display: flex; justify-content: space-between; font-size: 10px; color: #71717a; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 16px; color: #f5f5f5; }
+    .controls .sm { color: #d4d4d8; display: grid; place-items: center; }
+    .controls .play-big { width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+    .lyrics-preview { margin-top: 18px; padding: 14px 14px 12px; background: #141416; border-radius: 16px; border: 1px solid #232326; }
+    .lyrics-label { font-size: 10px; color: #ff8a8a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .lyrics-label::before { content: ""; width: 5px; height: 5px; background: #ff5c5c; border-radius: 50%; display: inline-block; }
+    .lyric-line { font-size: 13px; color: #52525b; margin: 6px 0; font-weight: 600; letter-spacing: -0.01em; }
+    .lyric-line.active { color: #f5f5f5; font-size: 16px; }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .section-head { margin-bottom: 28px; }
+    .section-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #ff8a8a; margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .section-head p {
+      margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 620px; line-height: 1.75;
+    }
+
+    /* Feature grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .feature {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      min-height: 190px;
+    }
+    .feature-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #1a1414; border: 1px solid #3a2020;
+      color: #ff7a7a;
+      display: grid; place-items: center; margin-bottom: 18px;
+    }
+    .feature h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .feature p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    /* Screens */
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .screen-card {
+      background: linear-gradient(180deg, #141414 0%, #0f0f0f 100%);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .screen-card h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+    .screen-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.65; min-height: 44px; }
+    .screen-ui {
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 22px;
+      padding: 14px;
+      min-height: 340px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25) inset;
+    }
+    .ui-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .ui-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .ui-sub { font-size: 11px; color: #8a8a8f; margin-top: 2px; }
+    .ui-pill { font-size: 10px; padding: 6px 10px; border-radius: 999px; background: #19191b; border: 1px solid #2a2a2d; color: #cfcfd4; }
+    .ui-search {
+      background: #171718; border: 1px solid #2a2a2d; border-radius: 12px; padding: 11px 12px;
+      color: #71717a; font-size: 12px; display: flex; gap: 10px; align-items: center; margin-bottom: 14px;
+    }
+    .ui-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; }
+    .ui-art { width: 42px; height: 42px; border-radius: 10px; flex: 0 0 auto; }
+    .ui-meta { flex: 1; min-width: 0; }
+    .ui-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ui-artist { font-size: 10px; color: #8a8a8f; margin-top: 2px; }
+    .ui-time { font-size: 10px; color: #71717a; }
+    .ui-list { margin-top: 6px; }
+    .ui-playlist {
+      display: flex; gap: 12px; align-items: center; padding: 10px;
+      background: #141415; border: 1px solid #222225; border-radius: 14px; margin-bottom: 10px;
+    }
+    .ui-playlist .pl-art { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+    .ui-playlist .pl-name { font-size: 13px; font-weight: 600; }
+    .ui-playlist .pl-sub { font-size: 10px; color: #8a8a8f; margin-top: 3px; }
+    .ui-lyrics {
+      background: linear-gradient(180deg, #1a1212 0%, #0f0f10 100%);
+      border: 1px solid #2a1e1e; border-radius: 18px; padding: 16px; min-height: 280px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .ui-lyrics .tag { font-size: 10px; color: #ff8a8a; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+    .ui-lyrics .line { font-size: 14px; color: #52525b; font-weight: 600; margin: 7px 0; }
+    .ui-lyrics .line.active { font-size: 22px; color: #fff; line-height: 1.25; letter-spacing: -0.02em; margin: 10px 0; }
+    .ui-lyrics .line.near { color: #8a8a8f; }
+
+    /* Install */
+    .install-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+    .step { display: flex; gap: 14px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 8px; background: #1c1414; border: 1px solid #3a2020;
+      color: #ff8a8a; font-size: 13px; font-weight: 700; display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .step h3 { margin: 0; font-size: 15px; }
+    .step p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .install-note {
+      background: #121212; border: 1px solid #242424; border-radius: 18px; padding: 20px;
+    }
+    .install-note h3 { margin: 0 0 10px; font-size: 15px; }
+    .install-note p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .install-note code {
+      display: block; margin-top: 14px; padding: 14px; background: #0a0a0a; border: 1px solid #222;
+      border-radius: 12px; color: #d4d4d8; font-size: 12px; line-height: 1.7; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .download-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+    /* Footer */
+    footer {
+      padding: 28px 0 40px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted2);
+      font-size: 14px;
+    }
+    .footer-inner {
+      width: min(var(--max), calc(100% - 48px)); margin: 0 auto;
+      display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;
+    }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .footer-left img { width: 22px; height: 22px; border-radius: 6px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero-visual { min-height: 480px; justify-content: flex-start; }
+      .phone-main { transform: rotate(-3deg) translateX(0); }
+      .features { grid-template-columns: 1fr; }
+      .screens { grid-template-columns: 1fr; }
+      .screen-card p { min-height: 0; }
+      .install-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .wrap, .nav-inner, .footer-inner { width: min(var(--max), calc(100% - 32px)); }
+      .hero { padding-top: 44px; }
+      .nav-links a.hide-mobile { display: none; }
+      .hero-visual { min-height: 420px; }
+      .phone { width: 240px; }
+      .phone-screen { min-height: 470px; }
+      .phone-secondary { width: 210px; right: -6px; }
+      .phone-main { transform: rotate(-3deg) translateX(-6px); }
+      .mock-title { font-size: 24px; }
+      .player-song { font-size: 18px; }
+      .section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <img src="./assets/icon.png" alt="Listen Up app icon">
+        <span>Listen Up</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-mobile" href="#features">Features</a>
+        <a class="hide-mobile" href="#screens">Preview</a>
+        <a class="hide-mobile" href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk" style="padding:10px 16px; font-size:14px;">Download APK</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span>Android music player</div>
+          <h1>Music, lyrics, <span class="soft">no sign-in.</span></h1>
+          <p class="lead">Listen Up is a simple Android music player with synced lyrics, local playlists, offline downloads, and background playback. Open it and start listening.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download ListenUp.apk
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.95c.85 0 1.7.12 2.5.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>
+              View source
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>Android</strong> APK</span>
+            <span class="dot"></span>
+            <span><strong>No account</strong> needed</span>
+            <span class="dot"></span>
+            <span><strong>Offline</strong> downloads</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Listen Up app preview">
+          <div class="glow"></div>
+
+          <div class="phone phone-main">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="status"><span>9:41</span><span>5G &#9679;&#9679;&#9679;</span></div>
+              <div class="mock-search">
+                <div class="mock-greet">Listen Up</div>
+                <div class="mock-title">Search</div>
+                <div class="mock-searchbar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16.2 16.2 3.3 3.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  Songs, artists, albums...
+                </div>
+              </div>
+              <div class="mock-section">
+                <div class="mock-chips">
+                  <div class="mock-chip active">All</div>
+                  <div class="mock-chip">Songs</div>
+                  <div class="mock-chip">Playlists</div>
+                </div>
+                <div class="mock-section-head">
+                  <div class="mock-section-title">Recent searches</div>
+                  <div class="mock-section-more">Clear</div>
+                </div>
+                <div class="track">
+                  <div class="track-art art-a">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M9 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 0V7l8-2v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.6"/></svg>
+                  </div>
+                  <div class="track-meta">
+                    <div class="track-name">Midnight Drive</div>
+                    <div class="track-artist">Nova Lane</div>
+                  </div>
+                  <div class="track-time">3:24</div>
+                </div>
+                <div class="track">
+                  <div class="track-art art-b">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M9 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 0V7l8-2v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.6"/></svg>
+                  </div>
+                  <div class="track-meta">
+                    <div class="track-name">Afterglow</div>
+                    <div class="track-artist">Kite Club</div>
+                  </div>
+                  <div class="track-time">4:08</div>
+                </div>
+                <div class="track">
+                  <div class="track-art art-c">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M9 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 0V7l8-2v9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.6"/></svg>
+                  </div>
+                  <div class="track-meta">
+                    <div class="track-name">Golden Hour</div>
+                    <div class="track-artist">Aria North</div>
+                  </div>
+                  <div class="track-time">2:56</div>
+                </div>
+              </div>
+              <div class="mock-player-bar">
+                <div class="bar-art"></div>
+                <div class="bar-meta">
+                  <div class="bar-name">Midnight Drive</div>
+                  <div class="bar-artist">Nova Lane</div>
+                </div>
+                <div class="bar-play">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5L8 5.5Z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone phone-secondary">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="status"><span>9:41</span><span>100%</span></div>
+              <div class="player-screen">
+                <div class="player-top">
+                  <span>&#8595;</span>
+                  <span class="pill">Lyrics</span>
+                  <span>&#8943;</span>
+                </div>
+                <div class="player-art">
+                  <div class="player-art-inner">
+                    <img src="./assets/icon.png" alt="">
+                  </div>
+                </div>
+                <div class="player-song">Midnight Drive</div>
+                <div class="player-artist">Nova Lane</div>
+                <div class="progress">
+                  <div class="progress-track"><div class="progress-fill"></div></div>
+                  <div class="progress-times"><span>1:24</span><span>3:24</span></div>
+                </div>
+                <div class="controls">
+                  <div class="sm" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2v12H7zm3 6 8 6V6l-8 6Z"/></svg></div>
+                  <div class="play-big" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5L8 5.5Z"/></svg></div>
+                  <div class="sm" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15 6h2v12h-2zM6 6l8 6-8 6V6Z"/></svg></div>
+                </div>
+                <div class="lyrics-preview">
+                  <div class="lyrics-label">Synced lyrics</div>
+                  <div class="lyric-line">Streetlights in the rain</div>
+                  <div class="lyric-line active">We keep rolling through the night</div>
+                  <div class="lyric-line">Every turn feels right</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-label">Features</div>
+          <h2>Built for everyday listening.</h2>
+          <p>Listen Up keeps the essentials close: search, lyrics, playlists, downloads, and playback that keeps going when your screen is off.</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16.2 16.2 3.3 3.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Search-first</h3>
+            <p>Open the app and search right away. No account, no setup screens, no detours before the music.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 7h10M7 12h7M7 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 14v5m0 0 2-2m-2 2-2-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Synced lyrics</h3>
+            <p>Follow along with timed lyrics. Listen Up uses YouTube Music first and falls back to LRCLIB when needed.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v10.5M12 4l4 4M12 4 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Offline downloads</h3>
+            <p>Save tracks for offline listening and keep local imports in your library for when you have no connection.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 7h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-3 2v-2.5A3.5 3.5 0 0 1 2.5 14v-3A4 4 0 0 1 6.5 7H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Local playlists</h3>
+            <p>Make your own playlists, save favorites, and keep your library on your device.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 5v14l10-7L8 5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Background playback</h3>
+            <p>Keep playing with the screen off. Control playback from Android notifications and lock-screen media controls.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h10M4 12h6M4 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 14.5a2.5 2.5 0 1 0 2.5 2.5V10l2-.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Made for your device</h3>
+            <p>Portrait-friendly controls, a clean dark interface, and storage settings that let you manage cached music.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screens" style="padding-top: 8px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-label">App preview</div>
+          <h2>A look inside Listen Up.</h2>
+          <p>Search, play, and manage your music from a simple interface designed for Android.</p>
+        </div>
+
+        <div class="screens">
+          <div class="screen-card">
+            <h3>Search &amp; discover</h3>
+            <p>Find songs quickly and jump back into recent listens from the home search screen.</p>
+            <div class="screen-ui">
+              <div class="ui-top">
+                <div>
+                  <div class="ui-sub">Listen Up</div>
+                  <div class="ui-title">Search</div>
+                </div>
+              </div>
+              <div class="ui-search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16.2 16.2 3.3 3.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Search music
+              </div>
+              <div class="mock-chips" style="margin-bottom:10px;">
+                <div class="mock-chip active">Songs</div>
+                <div class="mock-chip">Artists</div>
+                <div class="mock-chip">Albums</div>
+              </div>
+              <div class="ui-list">
+                <div class="ui-row">
+                  <div class="ui-art art-a"></div>
+                  <div class="ui-meta"><div class="ui-name">Midnight Drive</div><div class="ui-artist">Nova Lane</div></div>
+                  <div class="ui-time">3:24</div>
+                </div>
+                <div class="ui-row">
+                  <div class="ui-art art-b"></div>
+                  <div class="ui-meta"><div class="ui-name">Afterglow</div><div class="ui-artist">Kite Club</div></div>
+                  <div class="ui-time">4:08</div>
+                </div>
+                <div class="ui-row">
+                  <div class="ui-art art-c"></div>
+                  <div class="ui-meta"><div class="ui-name">Golden Hour</div><div class="ui-artist">Aria North</div></div>
+                  <div class="ui-time">2:56</div>
+                </div>
+                <div class="ui-row">
+                  <div class="ui-art art-d"></div>
+                  <div class="ui-meta"><div class="ui-name">Soft Static</div><div class="ui-artist">Mellow Days</div></div>
+                  <div class="ui-time">3:41</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-card">
+            <h3>Player &amp; lyrics</h3>
+            <p>See what’s playing, control playback, and read synced lyrics in the full player.</p>
+            <div class="screen-ui" style="padding:0; overflow:hidden;">
+              <div class="ui-lyrics">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:auto; padding-bottom:24px;">
+                  <div style="width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#4a2020,#8a3a3a); flex:0 0 auto;"></div>
+                  <div>
+                    <div style="font-size:14px; font-weight:700;">Midnight Drive</div>
+                    <div style="font-size:11px; color:#a1a1aa; margin-top:3px;">Nova Lane</div>
+                  </div>
+                </div>
+                <div class="tag">Synced lyrics</div>
+                <div class="line">Streetlights in the rain</div>
+                <div class="line active">We keep rolling through the night</div>
+                <div class="line near">Every turn feels right</div>
+                <div class="line">Windows down, no end in sight</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-card">
+            <h3>Library &amp; playlists</h3>
+            <p>Keep saved tracks, downloads, local files, and playlists together in your library.</p>
+            <div class="screen-ui">
+              <div class="ui-top">
+                <div>
+                  <div class="ui-title">Library</div>
+                </div>
+                <div class="ui-pill">Your music</div>
+              </div>
+              <div class="ui-playlist">
+                <div class="pl-art art-a">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-9.3-8.7C.8 8.7 2.2 5.8 5 4.7c1.7-.7 3.8-.3 5.1 1 1.3-1.3 3.4-1.7 5.1-1 2.8 1.1 4.2 4 2.3 7.6C15.1 16.6 12 21 12 21Z" stroke="rgba(255,255,255,0.82)" stroke-width="1.6"/></svg>
+                </div>
+                <div>
+                  <div class="pl-name">Liked songs</div>
+                  <div class="pl-sub">Saved on this device</div>
+                </div>
+              </div>
+              <div class="ui-playlist">
+                <div class="pl-art art-d">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v10.5M12 4l4 4M12 4 8 8" stroke="rgba(255,255,255,0.82)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="rgba(255,255,255,0.82)" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <div class="pl-name">Downloads</div>
+                  <div class="pl-sub">Available offline</div>
+                </div>
+              </div>
+              <div class="ui-playlist">
+                <div class="pl-art art-b">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="rgba(255,255,255,0.82)" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <div class="pl-name">Night drives</div>
+                  <div class="pl-sub">Local playlist</div>
+                </div>
+              </div>
+              <div class="ui-playlist" style="margin-bottom:0;">
+                <div class="pl-art art-c">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="rgba(255,255,255,0.82)" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <div class="pl-name">Local files</div>
+                  <div class="pl-sub">Imported from device</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" style="padding-top: 8px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-label">Install</div>
+          <h2>Get Listen Up on Android.</h2>
+          <p>Download the APK, install it, and you’re ready to listen.</p>
+        </div>
+
+        <div class="install-card">
+          <div>
+            <ol class="steps">
+              <li class="step">
+                <div class="step-num">1</div>
+                <div>
+                  <h3>Download the APK</h3>
+                  <p>Get the latest <strong>ListenUp.apk</strong> from the GitHub repository.</p>
+                </div>
+              </li>
+              <li class="step">
+                <div class="step-num">2</div>
+                <div>
+                  <h3>Allow installation</h3>
+                  <p>If Android asks, allow your browser or file manager to install unknown apps.</p>
+                </div>
+              </li>
+              <li class="step">
+                <div class="step-num">3</div>
+                <div>
+                  <h3>Open Listen Up</h3>
+                  <p>Install the app, open it, and start searching for music. No account required.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="download-row">
+              <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download ListenUp.apk</a>
+              <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases">Releases</a>
+            </div>
+          </div>
+
+          <div class="install-note">
+            <h3>Install with ADB</h3>
+            <p>If you have a device connected with USB debugging, you can install from a computer:</p>
+            <code>adb install -r ListenUp.apk</code>
+            <p style="margin-top:14px; color:#8a8a8f; font-size:13px;">Package: <span style="color:#d4d4d8;">com.aszoidx3d.listenup</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <img src="./assets/icon.png" alt="">
+        <span>Listen Up</span>
+        <span style="color:#52525b;">·</span>
+        <span>Created by Abinas Panigrahy</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
+        <a href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download APK</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
