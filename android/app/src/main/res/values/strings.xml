@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Listen Up</string>
+    <string name="title_activity_main">Listen Up</string>
+    <string name="package_name">com.aszoidx3d.listenup</string>
+    <string name="custom_url_scheme">com.aszoidx3d.listenup</string>
+
+    <!-- media notification -->
+    <string name="media_channel_name">Playback</string>
+    <string name="media_channel_description">Shows the track that is playing and lets you control it.</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_previous">Previous</string>
+</resources>
