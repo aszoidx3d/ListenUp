@@ -39,11 +39,11 @@ export interface DiscordRpcStatePayload {
   artistImageUrl?: string;
 }
 
-export const LINER_DISCORD_APPLICATION_ID = "1561339119617974362";
+export const LISTENUP_DISCORD_APPLICATION_ID = "1561339119617974362";
 
 function builtInApplicationId(): string {
   return (
-    process.env.LINER_DISCORD_CLIENT_ID?.trim() || LINER_DISCORD_APPLICATION_ID
+    process.env.LISTENUP_DISCORD_CLIENT_ID?.trim() || LISTENUP_DISCORD_APPLICATION_ID
   );
 }
 
@@ -332,7 +332,7 @@ export class DiscordRpcManager {
 
       const dur = Math.max(0, payload.durationMs || track.durationMs || 0);
 
-      let activityName = "Liner";
+      let activityName = "Listen Up";
       let detailsText = title;
       let stateText = isPaused ? `${artist} (Paused)` : artist;
       let rpcStatusDisplayType = StatusDisplayType.STATE; // 1 -> "Listening to [Artist]"
@@ -345,8 +345,8 @@ export class DiscordRpcManager {
           stateText = artist;
           break;
         case "app":
-          activityName = "Liner";
-          rpcStatusDisplayType = StatusDisplayType.NAME; // 0 -> "Listening to Liner"
+          activityName = "Listen Up";
+          rpcStatusDisplayType = StatusDisplayType.NAME; // 0 -> "Listening to Listen Up"
           detailsText = title;
           stateText = isPaused ? `${artist} (Paused)` : artist;
           break;
@@ -376,7 +376,7 @@ export class DiscordRpcManager {
       }
 
       const activity: SetActivity & { status_display_type?: number } = {
-        name: sanitizeText(activityName) || "Liner",
+        name: sanitizeText(activityName) || "Listen Up",
         type: 2, // 2 = ActivityType.Listening -> renders "Listening to" + live progress bar
         details: sanitizeText(detailsText),
         state: sanitizeText(stateText),
@@ -404,7 +404,7 @@ export class DiscordRpcManager {
       if (this.settings.showArtwork && coverImage) {
         activity.largeImageKey = coverImage;
         activity.largeImageText =
-          sanitizeText(track.album || track.title) || "Liner";
+          sanitizeText(track.album || track.title) || "Listen Up";
       }
 
       // Small artwork (Artist photo badge)
@@ -414,20 +414,20 @@ export class DiscordRpcManager {
         activity.smallImageText = sanitizeText(track.artist) || "Artist";
       }
 
-      // Action buttons linking to song or tryliner.fun (Discord allows up to 2 buttons)
+      // Action buttons linking to song or listenup.fun (Discord allows up to 2 buttons)
       const buttons: Array<{ label: string; url: string }> = [];
 
       if (this.settings.showButton && track.id) {
         buttons.push({
-          label: "Listen on Liner",
-          url: `https://link.tryliner.fun/track?id=${encodeURIComponent(track.id)}`,
+          label: "Listen on Listen Up",
+          url: `https://link.listenup.fun/track?id=${encodeURIComponent(track.id)}`,
         });
       }
 
       if (this.settings.showDownloadButton) {
         buttons.push({
-          label: "Download Liner",
-          url: "https://tryliner.fun",
+          label: "Download Listen Up",
+          url: "https://listenup.fun",
         });
       }
 

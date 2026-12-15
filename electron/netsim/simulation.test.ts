@@ -7,39 +7,39 @@ import {
 } from "./simulation";
 
 describe("parseNetSimulation", () => {
-  it("is off without LINER_SIMULATE", () => {
+  it("is off without LISTENUP_SIMULATE", () => {
     expect(parseNetSimulation({})).toBeNull();
-    expect(parseNetSimulation({ LINER_SIMULATE: " , " })).toBeNull();
+    expect(parseNetSimulation({ LISTENUP_SIMULATE: " , " })).toBeNull();
   });
 
   it("combines scenarios and reads the country override", () => {
     const sim = parseNetSimulation({
-      LINER_SIMULATE: "youtube-blocked, Liner-Timeout",
-      LINER_SIMULATE_COUNTRY: "ru",
+      LISTENUP_SIMULATE: "youtube-blocked, Listen Up-Timeout",
+      LISTENUP_SIMULATE_COUNTRY: "ru",
     });
     expect(sim).toEqual({
       youtube: "blocked",
       refuseStreams: false,
-      liner: "timeout",
+      listenup: "timeout",
       country: "RU",
-      linerOrigins: [],
+      listenupOrigins: [],
     });
     expect(describeNetSimulation(sim!)).toBe(
-      "youtube blocked, liner timeout, country RU",
+      "youtube blocked, listenup timeout, country RU",
     );
   });
 
   it("rejects typos instead of silently simulating nothing", () => {
-    expect(() => parseNetSimulation({ LINER_SIMULATE: "yt-down" })).toThrow(
-      /unknown LINER_SIMULATE scenario: yt-down/,
+    expect(() => parseNetSimulation({ LISTENUP_SIMULATE: "yt-down" })).toThrow(
+      /unknown LISTENUP_SIMULATE scenario: yt-down/,
     );
   });
 
   it("ignores a malformed country", () => {
     expect(
       parseNetSimulation({
-        LINER_SIMULATE: "youtube-blocked",
-        LINER_SIMULATE_COUNTRY: "Russia",
+        LISTENUP_SIMULATE: "youtube-blocked",
+        LISTENUP_SIMULATE_COUNTRY: "Russia",
       })?.country,
     ).toBeNull();
   });
@@ -47,10 +47,10 @@ describe("parseNetSimulation", () => {
 
 describe("simulatedFailureFor", () => {
   const youtubeDown = parseNetSimulation({
-    LINER_SIMULATE: "youtube-timeout",
+    LISTENUP_SIMULATE: "youtube-timeout",
   })!;
-  const linerDown = parseNetSimulation({
-    LINER_SIMULATE: "liner-down",
+  const listenupDown = parseNetSimulation({
+    LISTENUP_SIMULATE: "listenup-down",
     VITE_API_URL: "http://localhost:1337/",
   })!;
 
@@ -66,34 +66,34 @@ describe("simulatedFailureFor", () => {
     for (const url of [
       "https://www.google.com/generate_204",
       "https://cloudflare.com/cdn-cgi/trace",
-      "https://api.tryliner.fun/health",
+      "https://api.listenup.fun/health",
       "https://notyoutube.com/",
-      "liner-local://track/1",
+      "listenup-local://track/1",
     ])
       expect(simulatedFailureFor(url, youtubeDown)).toBeNull();
   });
 
-  it("fails liner hosts and the configured dev api, but not the dev server", () => {
+  it("fails listenup hosts and the configured dev api, but not the dev server", () => {
     expect(
-      simulatedFailureFor("https://api.tryliner.fun/v1/me", linerDown),
+      simulatedFailureFor("https://api.listenup.fun/v1/me", listenupDown),
     ).toBe("blocked");
     expect(
-      simulatedFailureFor("https://covers.tryliner.fun/x.jpg", linerDown),
+      simulatedFailureFor("https://covers.listenup.fun/x.jpg", listenupDown),
     ).toBe("blocked");
     expect(
-      simulatedFailureFor("http://localhost:1337/v1/search", linerDown),
+      simulatedFailureFor("http://localhost:1337/v1/search", listenupDown),
     ).toBe("blocked");
     expect(
-      simulatedFailureFor("http://localhost:5173/src/main.tsx", linerDown),
+      simulatedFailureFor("http://localhost:5173/src/main.tsx", listenupDown),
     ).toBeNull();
     expect(
-      simulatedFailureFor("https://www.youtube.com/generate_204", linerDown),
+      simulatedFailureFor("https://www.youtube.com/generate_204", listenupDown),
     ).toBeNull();
   });
 });
 
 describe("simulatedStatusLine", () => {
-  const refused = parseNetSimulation({ LINER_SIMULATE: "youtube-refused" })!;
+  const refused = parseNetSimulation({ LISTENUP_SIMULATE: "youtube-refused" })!;
 
   it("answers 403 to googlevideo streams only", () => {
     expect(

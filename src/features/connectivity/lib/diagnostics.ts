@@ -5,12 +5,12 @@ import { SHARE_BASE_URL } from "@/shared/utils/share";
 // close an import cycle (api hooks record failures into this feature).
 const API_BASE =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "https://api.tryliner.fun";
+  "https://api.listenup.fun";
 const COVERS_BASE =
   (import.meta.env.VITE_COVERS_PROXY_URL as string | undefined)?.replace(
     /\/+$/,
     "",
-  ) || "https://covers.tryliner.fun";
+  ) || "https://covers.listenup.fun";
 
 const CHECK_TIMEOUT_MS = 8000;
 
@@ -119,7 +119,7 @@ export async function runAllChecks(): Promise<DiagnosticsResult> {
       clearTimeout(timer);
     }
   };
-  if (typeof window !== "undefined" && window.linerElectron?.diagnoseNetwork) {
+  if (typeof window !== "undefined" && window.listenupElectron?.diagnoseNetwork) {
     checks.push({ id: "covers", status: "ok" });
   } else {
     checks.push(await ping("covers", COVERS_BASE));
@@ -131,7 +131,7 @@ export async function runAllChecks(): Promise<DiagnosticsResult> {
   try {
     const bridge =
       typeof window !== "undefined"
-        ? window.linerElectron?.diagnoseNetwork
+        ? window.listenupElectron?.diagnoseNetwork
         : undefined;
     if (bridge) {
       main = await bridge(hosts);

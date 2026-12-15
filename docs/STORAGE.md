@@ -1,19 +1,19 @@
 # Storage
 
-Where Liner keeps data on the device, what "Clear cache" removes, and where new data
+Where Listen Up keeps data on the device, what "Clear cache" removes, and where new data
 should go.
 
 All paths below are under Electron's `userData` folder:
 
 | OS      | `userData`                                                      |
 | ------- | --------------------------------------------------------------- |
-| Linux   | `~/.config/@liner/client` (dev) or `~/.config/Liner` (packaged) |
-| Windows | `%APPDATA%\Liner`                                               |
-| macOS   | `~/Library/Application Support/Liner`                           |
+| Linux   | `~/.config/@listenup/client` (dev) or `~/.config/Listen Up` (packaged) |
+| Windows | `%APPDATA%\Listen Up`                                               |
+| macOS   | `~/Library/Application Support/Listen Up`                           |
 
-## IndexedDB: `liner_db_v1`
+## IndexedDB: `listenup_db_v1`
 
-`src/shared/storage/linerDb.ts`, schema version 4. Each store has a small in-memory map
+`src/shared/storage/listenupDb.ts`, schema version 4. Each store has a small in-memory map
 in front of it.
 
 | Store     | Key       | Holds                                                 | Memory cap |
@@ -23,7 +23,7 @@ in front of it.
 | `lyrics`  | `trackId` | Lyrics and the providers that had them                | 100        |
 | `artists` | `id`      | Cached artist pages                                   | 100        |
 
-The audio cache is limited to 3 GB by default (`liner_audio_cache_limit_bytes`, minimum
+The audio cache is limited to 3 GB by default (`listenup_audio_cache_limit_bytes`, minimum
 250 MB, changed in Settings → Cache & Storage). Over the limit, the least recently
 played tracks are evicted (`src/shared/storage/audioCache.ts`).
 
@@ -31,14 +31,14 @@ played tracks are evicted (`src/shared/storage/audioCache.ts`).
 
 | Path                               | Holds                                          | Code                               |
 | ---------------------------------- | ---------------------------------------------- | ---------------------------------- |
-| `auth/session.json`                | Liner session, encrypted with `safeStorage`    | `electron/auth-session-store.ts`   |
+| `auth/session.json`                | Listen Up session, encrypted with `safeStorage`    | `electron/auth-session-store.ts`   |
 | `auth/youtube-session.json`        | YouTube account tokens, encrypted the same way | `electron/auth-session-ipc.ts`     |
 | `local-tracks/library.json`        | Index of imported audio files                  | `electron/local-tracks/library.ts` |
 | `local-tracks/audio/<hash>.<ext>`  | Copies of imported audio files                 | same                               |
 | `local-tracks/covers/<hash>.<ext>` | Artwork taken from their tags                  | same                               |
 
 Imported files are copies, so the originals can be moved or deleted. They are served to
-the renderer through the `liner-local://audio/<hash>` and `liner-local://cover/<hash>`
+the renderer through the `listenup-local://audio/<hash>` and `listenup-local://cover/<hash>`
 protocol (`electron/local-tracks/protocol.ts`), never through IndexedDB.
 
 ## localStorage
@@ -47,20 +47,20 @@ Settings and small state, as zustand `persist` stores or plain keys.
 
 | Key                                                                   | Holds                                                                                                    |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `liner_player_session_v2`                                             | Repeat, shuffle, volume and player settings; the queue and position only when "resume" is the start mode |
-| `liner_lyrics_session_v1`                                             | Lyrics view settings                                                                                     |
-| `liner_customization_v1`                                              | Appearance settings                                                                                      |
-| `liner_shortcuts_settings_v1`                                         | Keyboard shortcuts                                                                                       |
-| `liner_overlay_settings_v1`                                           | Overlay settings                                                                                         |
-| `liner_discord_settings_v1`                                           | Discord Rich Presence settings                                                                           |
-| `liner_youtube_preferences`                                           | YouTube playback and sync settings                                                                       |
-| `liner_youtube_page_id`                                               | The brand channel picked for the YouTube account                                                         |
-| `liner_search_history`                                                | Recent searches                                                                                          |
-| `liner_library_view_mode`                                             | Grid or list in the library                                                                              |
-| `liner_locale`, `theme`                                               | Language and theme                                                                                       |
-| `liner_lyrics_*`, `liner:artist:*`, `liner:search:*`, `liner:query:*` | Small caches                                                                                             |
+| `listenup_player_session_v2`                                             | Repeat, shuffle, volume and player settings; the queue and position only when "resume" is the start mode |
+| `listenup_lyrics_session_v1`                                             | Lyrics view settings                                                                                     |
+| `listenup_customization_v1`                                              | Appearance settings                                                                                      |
+| `listenup_shortcuts_settings_v1`                                         | Keyboard shortcuts                                                                                       |
+| `listenup_overlay_settings_v1`                                           | Overlay settings                                                                                         |
+| `listenup_discord_settings_v1`                                           | Discord Rich Presence settings                                                                           |
+| `listenup_youtube_preferences`                                           | YouTube playback and sync settings                                                                       |
+| `listenup_youtube_page_id`                                               | The brand channel picked for the YouTube account                                                         |
+| `listenup_search_history`                                                | Recent searches                                                                                          |
+| `listenup_library_view_mode`                                             | Grid or list in the library                                                                              |
+| `listenup_locale`, `theme`                                               | Language and theme                                                                                       |
+| `listenup_lyrics_*`, `listenup:artist:*`, `listenup:search:*`, `listenup:query:*` | Small caches                                                                                             |
 
-`liner_auth_session` and `liner_youtube_tv_session` are legacy keys. They are moved
+`listenup_auth_session` and `listenup_youtube_tv_session` are legacy keys. They are moved
 into the encrypted files above on first launch and then removed.
 
 ## Other Chromium storage
@@ -79,18 +79,18 @@ into the encrypted files above on first launch and then removed.
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Audio    | `audio` and `tracks` stores, then **every** `*.indexeddb.blob` folder and `blob_storage`; with all categories selected, the whole IndexedDB |
 | Covers   | CacheStorage and the service worker folder                                                                                                  |
-| Lyrics   | `lyrics` store, `liner_lyrics_*` keys and the lyrics session                                                                                |
+| Lyrics   | `lyrics` store, `listenup_lyrics_*` keys and the lyrics session                                                                                |
 | Metadata | `artists` store, `queryCache`, search caches and search history                                                                             |
 | Any      | Chromium's HTTP cache                                                                                                                       |
 
-Never removed: the sign-in sessions, `liner_locale`, `theme`, settings stores and
+Never removed: the sign-in sessions, `listenup_locale`, `theme`, settings stores and
 `local-tracks/`.
 
 ## Where to put new data
 
 - **Can be downloaded again** (audio, covers, lyrics, catalog pages): IndexedDB or
   CacheStorage, inside a "Clear cache" category, with a size limit.
-- **Settings**: a zustand `persist` store with a versioned key (`liner_<name>_v1`).
+- **Settings**: a zustand `persist` store with a versioned key (`listenup_<name>_v1`).
   Bump the version or add a `migrate` when the shape changes.
 - **Secrets** (tokens, sessions): the main process, encrypted with `safeStorage`. Never
   in localStorage.

@@ -87,7 +87,7 @@ describe("useSongMenuItems", () => {
       id: "track-123",
       title: "Tarde o temprano",
       artists: "Nsqk",
-      coverUrl: "https://covers.tryliner.fun/test.jpg",
+      coverUrl: "https://covers.listenup.fun/test.jpg",
     });
 
     const items = getResult();
@@ -100,7 +100,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://link.tryliner.fun/track?id=track-123",
+      "https://link.listenup.fun/track?id=track-123",
     );
     expect(showToast).toHaveBeenCalledWith("Link copied", "checkmark", {
       description: "Tarde o temprano — Nsqk",
@@ -112,7 +112,7 @@ describe("useSongMenuItems", () => {
       id: "track-456",
       title: "SANGRE !",
       artists: "Nsqk",
-      coverUrl: "https://covers.tryliner.fun/test2.jpg",
+      coverUrl: "https://covers.listenup.fun/test2.jpg",
       playlistId: "playlist-1",
       playlistItemId: "item-1",
     });
@@ -128,7 +128,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://link.tryliner.fun/track?id=track-456",
+      "https://link.listenup.fun/track?id=track-456",
     );
   });
 
@@ -137,7 +137,7 @@ describe("useSongMenuItems", () => {
       id: "album-789",
       title: "ROY",
       artists: "Nsqk",
-      coverUrl: "https://covers.tryliner.fun/album.jpg",
+      coverUrl: "https://covers.listenup.fun/album.jpg",
       searchType: "album",
     });
 
@@ -152,7 +152,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://link.tryliner.fun/album?id=album-789",
+      "https://link.listenup.fun/album?id=album-789",
     );
   });
 

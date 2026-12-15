@@ -153,12 +153,12 @@ describe("confineToApp", () => {
     const page = fakeContents();
     confineToApp(page.contents as never);
 
-    expect(page.open("https://tryliner.fun/")).toEqual({ action: "deny" });
+    expect(page.open("https://listenup.fun/")).toEqual({ action: "deny" });
     expect(page.open("file:///C:/Windows/System32/calc.exe")).toEqual({
       action: "deny",
     });
     expect(electron.openExternal).toHaveBeenCalledTimes(1);
-    expect(electron.openExternal).toHaveBeenCalledWith("https://tryliner.fun/");
+    expect(electron.openExternal).toHaveBeenCalledWith("https://listenup.fun/");
     expect(
       page.emit("will-navigate", "http://localhost:5173/#/x"),
     ).not.toBeCalled();

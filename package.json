@@ -48,9 +48,9 @@
     },
     "protocols": [
       {
-        "name": "Liner",
+        "name": "Listen Up",
         "schemes": [
-          "liner"
+          "listenup"
         ]
       }
     ],

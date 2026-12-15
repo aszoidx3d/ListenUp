@@ -17,7 +17,7 @@ import {
   clearScreenCache,
 } from "@/shared/cache/screenCache";
 import { useSearchHistoryStore } from "@/features/search/store/searchHistoryStore";
-import { prefersSignOutWithLiner, signOutYoutube } from "@/shared/youtube";
+import { prefersSignOutWithListenUp, signOutYoutube } from "@/shared/youtube";
 
 export type AuthStatus = "initializing" | "authenticated" | "anonymous";
 export type AuthState = {
@@ -135,8 +135,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     await clearPlayback();
     try {
-      window.linerElectron?.closeOverlay?.();
-      window.linerElectron?.sendOverlayAction?.({ type: "closeOverlay" });
+      window.listenupElectron?.closeOverlay?.();
+      window.listenupElectron?.sendOverlayAction?.({ type: "closeOverlay" });
     } catch {}
     if (
       typeof window !== "undefined" &&
@@ -145,7 +145,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       window.location.hash = "#/";
     }
     await clearAuthSession();
-    if (prefersSignOutWithLiner()) void signOutYoutube().catch(() => {});
+    if (prefersSignOutWithListenUp()) void signOutYoutube().catch(() => {});
     queryCache.clear();
     clearScreenCache();
     clearPersistedScreenCache();

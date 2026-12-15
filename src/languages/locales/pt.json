@@ -632,7 +632,7 @@
       },
       "show_download_button": {
         "title": "Botão \"Baixar a Listen Up\"",
-        "description": "Adiciona um botão interativo com link para a tryListen Up.fun para baixar o app."
+        "description": "Adiciona um botão interativo com link para a tryListenUp.fun para baixar o app."
       },
       "status": {
         "connected": "Conectado ao Discord ({user})",

@@ -101,7 +101,7 @@ export class PresenceClient {
       });
 
       const suggested =
-        Number(res.headers.get("x-liner-heartbeat-interval")) * 1000;
+        Number(res.headers.get("x-listenup-heartbeat-interval")) * 1000;
       if (
         Number.isFinite(suggested) &&
         suggested >= MIN_INTERVAL_MS &&

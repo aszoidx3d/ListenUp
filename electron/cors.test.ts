@@ -19,11 +19,11 @@ describe("withOpenCors", () => {
     expect(statusLine).toBeUndefined();
   });
 
-  it("keeps a liner host's own cors headers when it allows credentials", () => {
+  it("keeps a listenup host's own cors headers when it allows credentials", () => {
     const headers = {
       "access-control-allow-origin": ["http://localhost:5173"],
       "access-control-allow-credentials": ["true"],
-      "access-control-allow-headers": ["content-type,x-liner-signature"],
+      "access-control-allow-headers": ["content-type,x-listenup-signature"],
     };
     const preflight = withOpenCors(headers, "OPTIONS", true);
     expect(preflight.responseHeaders).toEqual(headers);
@@ -52,8 +52,8 @@ describe("withOpenCors", () => {
 });
 
 describe("keepsOwnCors", () => {
-  it("keeps cors only for liner hosts and the dev loopback", () => {
-    expect(keepsOwnCors("https://api.tryliner.fun/v1/auth/login")).toBe(true);
+  it("keeps cors only for listenup hosts and the dev loopback", () => {
+    expect(keepsOwnCors("https://api.listenup.fun/v1/auth/login")).toBe(true);
     expect(
       keepsOwnCors("https://rr4---sn-x.googlevideo.com/videoplayback"),
     ).toBe(false);
@@ -70,7 +70,7 @@ describe("needsOpenCors", () => {
     expect(needsOpenCors("https://music.youtube.com/youtubei/v1/browse")).toBe(
       true,
     );
-    expect(needsOpenCors("https://api.tryliner.fun/v1/me")).toBe(true);
+    expect(needsOpenCors("https://api.listenup.fun/v1/me")).toBe(true);
     expect(needsOpenCors("https://cf-hls-media.sndcdn.com/a.m3u8")).toBe(true);
   });
 

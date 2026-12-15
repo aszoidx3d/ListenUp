@@ -8,11 +8,11 @@ import { contentSecurityPolicyPlugin } from "./vite.csp.ts";
 
 export default defineConfig(({ command, mode }) => {
   if (command === "serve") {
-    const devEnv = loadEnv(mode, process.cwd(), ["LINER_", "VITE_API_URL"]);
+    const devEnv = loadEnv(mode, process.cwd(), ["LISTENUP_", "VITE_API_URL"]);
     for (const name of [
-      "LINER_DEV_SIGNING_SECRET",
-      "LINER_SIMULATE",
-      "LINER_SIMULATE_COUNTRY",
+      "LISTENUP_DEV_SIGNING_SECRET",
+      "LISTENUP_SIMULATE",
+      "LISTENUP_SIMULATE_COUNTRY",
       "VITE_API_URL",
     ]) {
       if (devEnv[name] && !process.env[name]) process.env[name] = devEnv[name];
@@ -32,8 +32,8 @@ export default defineConfig(({ command, mode }) => {
           entry: "electron/main.ts",
           vite: {
             define: {
-              __LINER_CHANNEL__: JSON.stringify(
-                process.env.LINER_CHANNEL ?? "production",
+              __LISTENUP_CHANNEL__: JSON.stringify(
+                process.env.LISTENUP_CHANNEL ?? "production",
               ),
             },
           },

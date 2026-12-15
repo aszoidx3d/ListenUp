@@ -1,16 +1,16 @@
 <div align="center">
 
-# Liner
+# Listen Up
 
 **Modern desktop music streaming player with syllable-synced lyrics and reactive dynamic visuals.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/tryliner/desktop/ci.yml?branch=main&style=flat-square&label=CI&labelColor=0d0d10&logo=githubactions&logoColor=white)](https://github.com/tryliner/desktop/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/tryliner/desktop?style=flat-square&label=release&labelColor=0d0d10&color=7a4dff)](https://github.com/tryliner/desktop/releases/latest) [![Downloads](https://img.shields.io/github/downloads/tryliner/desktop/total?style=flat-square&label=downloads&labelColor=0d0d10&color=4d71ff)](https://github.com/tryliner/desktop/releases) [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-2ec4b6?style=flat-square&labelColor=0d0d10)](https://github.com/tryliner/desktop/releases/latest) [![Discussions](https://img.shields.io/github/discussions/tryliner/desktop?style=flat-square&label=discussions&labelColor=0d0d10&color=3ddc97)](https://github.com/tryliner/desktop/discussions) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2Fliner%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=discord&style=flat-square&labelColor=0d0d10&color=5865f2&logo=discord&logoColor=white)](https://discord.gg/liner) [![License](https://img.shields.io/badge/license-source--available-534dff?style=flat-square&labelColor=0d0d10)](./LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/aszoidx3d/ListenUp/ci.yml?branch=main&style=flat-square&label=CI&labelColor=0d0d10&logo=githubactions&logoColor=white)](https://github.com/aszoidx3d/ListenUp/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/aszoidx3d/ListenUp?style=flat-square&label=release&labelColor=0d0d10&color=7a4dff)](https://github.com/aszoidx3d/ListenUp/releases/latest) [![Downloads](https://img.shields.io/github/downloads/aszoidx3d/ListenUp/total?style=flat-square&label=downloads&labelColor=0d0d10&color=4d71ff)](https://github.com/aszoidx3d/ListenUp/releases) [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-2ec4b6?style=flat-square&labelColor=0d0d10)](https://github.com/aszoidx3d/ListenUp/releases/latest) [![Discussions](https://img.shields.io/github/discussions/aszoidx3d/ListenUp?style=flat-square&label=discussions&labelColor=0d0d10&color=3ddc97)](https://github.com/aszoidx3d/ListenUp/discussions) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2Flistenup%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=discord&style=flat-square&labelColor=0d0d10&color=5865f2&logo=discord&logoColor=white)](https://discord.gg/listenup) [![License](https://img.shields.io/badge/license-source--available-534dff?style=flat-square&labelColor=0d0d10)](./LICENSE)
 
 [Preview](#preview) • [Architecture](#architecture) • [Getting Started](#getting-started) • [Building](#building) • [Docs](#docs) • [Contributing](#contributing) • [License](#license)
 
 <br/>
 
-<img src="./.github/assets/album.png" alt="Liner Album Page" width="100%" />
+<img src="./.github/assets/album.png" alt="Listen Up Album Page" width="100%" />
 
 </div>
 
@@ -22,12 +22,12 @@
   <table>
     <tr>
       <td align="center" width="50%">
-        <img src="./.github/assets/library.png" alt="Liner Library" />
+        <img src="./.github/assets/library.png" alt="Listen Up Library" />
         <br/>
         <sub><b>Library</b></sub>
       </td>
       <td align="center" width="50%">
-        <img src="./.github/assets/lyrics.png" alt="Liner Fullscreen Lyrics" />
+        <img src="./.github/assets/lyrics.png" alt="Listen Up Fullscreen Lyrics" />
         <br/>
         <sub><b>Fullscreen lyrics</b></sub>
       </td>
@@ -38,7 +38,7 @@
 ---
 
 > [!NOTE]
-> Liner client connects to the official Liner API backend for music catalog, streaming playback, and synchronized lyrics.
+> Listen Up client connects to the official Listen Up API backend for music catalog, streaming playback, and synchronized lyrics.
 
 ---
 
@@ -47,11 +47,11 @@
 The renderer follows [Feature-Sliced Design](https://feature-sliced.design): imports only point down the layers (`app` → `widgets` → `features` → `entities` → `shared`).
 
 ```
-liner/desktop/
+listenup/desktop/
 ├── electron/
 │   ├── main.ts              # Main process: windows, IPC, updates, deep links
 │   ├── preload.ts           # Context bridge between the renderer and the main process
-│   ├── local-tracks/        # Imported audio files and the liner-local:// protocol
+│   ├── local-tracks/        # Imported audio files and the listenup-local:// protocol
 │   ├── youtube/             # Helpers for the YouTube playback fallback
 │   ├── overlay.ts           # Floating overlay player window
 │   ├── discord.ts           # Discord Rich Presence
@@ -85,7 +85,7 @@ liner/desktop/
 ### Setup
 
 ```bash
-git clone https://github.com/tryliner/desktop.git
+git clone https://github.com/aszoidx3d/ListenUp.git
 cd desktop
 pnpm install
 ```
@@ -142,7 +142,7 @@ The macOS build produces `x64` (Intel) and `arm64` (Apple Silicon) packages. To 
 
 ## Contributing
 
-Bug fixes, small features, translations and docs fixes are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md) before you open a pull request, and report bugs with the [issue forms](https://github.com/tryliner/desktop/issues/new/choose). Questions and ideas go to [Discussions](https://github.com/tryliner/desktop/discussions), security issues to [SECURITY.md](./SECURITY.md). The [license](./LICENSE) limits what a fork is allowed to do.
+Bug fixes, small features, translations and docs fixes are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md) before you open a pull request, and report bugs with the [issue forms](https://github.com/aszoidx3d/ListenUp/issues/new/choose). Questions and ideas go to [Discussions](https://github.com/aszoidx3d/ListenUp/discussions), security issues to [SECURITY.md](./SECURITY.md). The [license](./LICENSE) limits what a fork is allowed to do.
 
 ---
 
@@ -156,9 +156,9 @@ Bug fixes, small features, translations and docs fixes are welcome. Read [CONTRI
 
 ## License
 
-Liner is distributed under the **Liner Source-Available & Non-Commercial Contribution License**.
+Listen Up is distributed under the **Listen Up Source-Available & Non-Commercial Contribution License**.
 
 - **Allowed**: Personal non-commercial usage, local builds, and upstream contributions.
-- **Prohibited**: Commercial distribution, public competing forks, extracting core algorithms for third-party products, or running any build (a private one included) against servers other than the official Liner services.
+- **Prohibited**: Commercial distribution, public competing forks, extracting core algorithms for third-party products, or running any build (a private one included) against servers other than the official Listen Up services.
 
 See [LICENSE](./LICENSE) for details.

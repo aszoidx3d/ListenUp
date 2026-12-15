@@ -50,14 +50,14 @@ const NO_PO_TOKEN_STATUS = 501;
 /** on android there is no PO-token minter, so only profile clients can play */
 function defaultProfiles(): readonly InnertubeProfile[] {
   const platform =
-    typeof window === "undefined" ? undefined : window.linerElectron?.platform;
+    typeof window === "undefined" ? undefined : window.listenupElectron?.platform;
   return platform === "android" ? ANDROID_PLAYBACK_PROFILES : PLAYBACK_PROFILES;
 }
 
 /** WEB_REMIX stream urls need a real PO token, which only desktop can mint */
 function hasPoTokenMinter(): boolean {
   if (typeof window === "undefined") return true;
-  return window.linerElectron?.platform !== "android";
+  return window.listenupElectron?.platform !== "android";
 }
 
 let webRemixRetryAt = 0;

@@ -2,12 +2,12 @@
 import { SIGNER_WASM_BASE64 } from "../../electron/signer";
 
 interface WasmSignerExports {
-  liner_alloc: (len: number) => number;
-  liner_dealloc: (ptr: number, len: number) => void;
-  liner_get_result_ptr: () => number;
-  liner_get_result_len: () => number;
-  liner_sign_cover_url: (ptr: number, len: number) => number;
-  liner_sign_request: (
+  listenup_alloc: (len: number) => number;
+  listenup_dealloc: (ptr: number, len: number) => void;
+  listenup_get_result_ptr: () => number;
+  listenup_get_result_len: () => number;
+  listenup_sign_cover_url: (ptr: number, len: number) => number;
+  listenup_sign_request: (
     mp: number,
     ml: number,
     pp: number,
@@ -18,7 +18,7 @@ interface WasmSignerExports {
     np: number,
     nl: number,
   ) => number;
-  liner_sign_monitor_request: (
+  listenup_sign_monitor_request: (
     mp: number,
     ml: number,
     pp: number,
@@ -29,7 +29,7 @@ interface WasmSignerExports {
     np: number,
     nl: number,
   ) => number;
-  liner_sign_raw_payload: (ptr: number, len: number) => number;
+  listenup_sign_raw_payload: (ptr: number, len: number) => number;
   memory: WebAssembly.Memory;
 }
 
@@ -67,18 +67,18 @@ function load(): Promise<WasmSignerExports> {
 }
 
 function put(w: WasmSignerExports, bytes: Uint8Array) {
-  const ptr = w.liner_alloc(bytes.length);
+  const ptr = w.listenup_alloc(bytes.length);
   new Uint8Array(w.memory.buffer, ptr, bytes.length).set(bytes);
   return {
     ptr,
     len: bytes.length,
-    free: () => w.liner_dealloc(ptr, bytes.length),
+    free: () => w.listenup_dealloc(ptr, bytes.length),
   };
 }
 
 function result(w: WasmSignerExports): string {
-  const ptr = w.liner_get_result_ptr();
-  const len = w.liner_get_result_len();
+  const ptr = w.listenup_get_result_ptr();
+  const len = w.listenup_get_result_len();
   if (!ptr || len === 0) return "";
   return dec.decode(new Uint8Array(w.memory.buffer, ptr, len).slice());
 }
@@ -98,7 +98,7 @@ export const getServerTimeOffset = () => serverTimeOffsetMs;
 const adjusted = () => Math.floor((Date.now() + serverTimeOffsetMs) / 1000);
 
 async function signWith(
-  fn: "liner_sign_request" | "liner_sign_monitor_request",
+  fn: "listenup_sign_request" | "listenup_sign_monitor_request",
   input: SignInput,
 ): Promise<Signed> {
   const w = await load();
@@ -130,15 +130,15 @@ async function signWith(
   }
 }
 
-export const signRequest = (i: SignInput) => signWith("liner_sign_request", i);
+export const signRequest = (i: SignInput) => signWith("listenup_sign_request", i);
 export const signMonitorRequest = (i: SignInput) =>
-  signWith("liner_sign_monitor_request", i);
+  signWith("listenup_sign_monitor_request", i);
 
 export async function signCoverUrl(payload: string): Promise<string> {
   const w = await load();
   const p = put(w, enc.encode(payload));
   try {
-    const code = w.liner_sign_cover_url(p.ptr, p.len);
+    const code = w.listenup_sign_cover_url(p.ptr, p.len);
     if (code !== 0)
       throw new Error(`wasm sign_cover_url failed with code ${code}`);
     return result(w);
@@ -153,7 +153,7 @@ export async function signRawPayload(
   const w = await load();
   const p = put(w, Uint8Array.from(payload));
   try {
-    const code = w.liner_sign_raw_payload(p.ptr, p.len);
+    const code = w.listenup_sign_raw_payload(p.ptr, p.len);
     if (code !== 0)
       throw new Error(`wasm sign_raw_payload failed with code ${code}`);
     return result(w);

@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest something new for Liner
+description: Suggest something new for Listen Up
 labels: [enhancement, needs-triage]
 body:
   - type: markdown
     attributes:
       value: |
-        Bigger ideas and open-ended discussions fit better in [Discussions → Ideas](https://github.com/tryliner/desktop/discussions/categories/ideas).
+        Bigger ideas and open-ended discussions fit better in [Discussions → Ideas](https://github.com/aszoidx3d/ListenUp/discussions/categories/ideas).
 
   - type: checkboxes
     id: checks

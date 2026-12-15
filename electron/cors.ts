@@ -12,8 +12,8 @@ const PREFLIGHT_STATUS_LINE = "HTTP/1.1 200 OK";
 // hosts the renderer calls cross-origin (fetch, <audio crossorigin>, cors images
 // for the webgl/canvas cover effects). each entry also matches its subdomains.
 const OPEN_CORS_DOMAINS = [
-  // liner api, covers proxy, telemetry
-  "tryliner.fun",
+  // listenup api, covers proxy, telemetry
+  "listenup.fun",
   // innertube, tv oauth, player js, audio streams, thumbnails and avatars
   "youtube.com",
   "googlevideo.com",
@@ -36,7 +36,7 @@ const OPEN_CORS_DOMAINS = [
   "mzstatic.com",
   // artist avatars
   "genius.com",
-  // presigned liner audio urls
+  // presigned listenup audio urls
   "r2.cloudflarestorage.com",
   // google fonts from index.html
   "fonts.googleapis.com",
@@ -66,7 +66,7 @@ export function keepsOwnCors(url: string, allowLoopback = false): boolean {
     return false;
   }
   if (allowLoopback && LOOPBACK_HOSTS.has(host)) return true;
-  return host === "tryliner.fun" || host.endsWith(".tryliner.fun");
+  return host === "listenup.fun" || host.endsWith(".listenup.fun");
 }
 
 export type ResponseHeaders = Record<string, string[]>;

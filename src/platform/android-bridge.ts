@@ -1,5 +1,5 @@
-// Capacitor/Android shim for window.linerElectron (replaces electron/preload.ts)
-import type { LinerElectronApi } from "../../electron/preload";
+// Capacitor/Android shim for window.listenupElectron (replaces electron/preload.ts)
+import type { ListenUpElectronApi } from "../../electron/preload";
 import * as signer from "./android-signer";
 import {
   androidMediaLibrary,
@@ -12,12 +12,12 @@ type Session = {
   [k: string]: unknown;
 };
 
-const SESSION_KEY = "liner.android.session";
-const YT_SESSION_KEY = "liner.android.yt-session";
+const SESSION_KEY = "listenup.android.session";
+const YT_SESSION_KEY = "listenup.android.yt-session";
 const EDGE_HOSTS = [
-  "api.tryliner.fun",
-  "beta.tryliner.fun",
-  "staging.tryliner.fun",
+  "api.listenup.fun",
+  "beta.listenup.fun",
+  "staging.listenup.fun",
 ];
 const REFRESH_PATH = "/v1/auth/refresh";
 
@@ -27,10 +27,10 @@ const REFRESH_PATH = "/v1/auth/refresh";
 // build once this is stamped on, so keep the Electron token in the string.
 const API_USER_AGENT =
   "Mozilla/5.0 (Linux; Android 17; w64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-  `Liner/${__APP_VERSION__}-android Chrome/145.0.0.0 Electron/40.0.0 Safari/537.36`;
+  `Listen Up/${__APP_VERSION__}-android Chrome/145.0.0.0 Electron/40.0.0 Safari/537.36`;
 
-const isLinerHost = (hostname: string) =>
-  hostname === "tryliner.fun" || hostname.endsWith(".tryliner.fun");
+const isListenUpHost = (hostname: string) =>
+  hostname === "listenup.fun" || hostname.endsWith(".listenup.fun");
 
 let edgeKey: string | null = null;
 
@@ -79,9 +79,9 @@ async function runRefresh(apiBaseUrl: string, current: Session) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-liner-signature": h.signature,
-        "x-liner-timestamp": String(h.timestamp),
-        "x-liner-nonce": h.nonce,
+        "x-listenup-signature": h.signature,
+        "x-listenup-timestamp": String(h.timestamp),
+        "x-listenup-nonce": h.nonce,
       },
       body,
     });
@@ -250,9 +250,9 @@ const api = new Proxy(explicit, {
     if (typeof prop !== "string" || prop === "then") return undefined;
     return prop.startsWith("on") ? unsub : noopAsync;
   },
-}) as unknown as LinerElectronApi;
+}) as unknown as ListenUpElectronApi;
 
-// attach x-liner-edge + the desktop UA to Liner-hosted requests (electron does
+// attach x-listenup-edge + the desktop UA to Listen Up-hosted requests (electron does
 // the same in its main-process header hook)
 function patchFetch() {
   const orig = window.fetch.bind(window);
@@ -265,7 +265,7 @@ function patchFetch() {
             ? input.href
             : input.url,
       );
-      if (url.protocol === "https:" && isLinerHost(url.hostname)) {
+      if (url.protocol === "https:" && isListenUpHost(url.hostname)) {
         const headers = new Headers(
           init?.headers ??
             (input instanceof Request ? input.headers : undefined),
@@ -275,9 +275,9 @@ function patchFetch() {
         if (
           edgeKey &&
           EDGE_HOSTS.includes(url.hostname) &&
-          !headers.has("x-liner-edge")
+          !headers.has("x-listenup-edge")
         )
-          headers.set("x-liner-edge", edgeKey);
+          headers.set("x-listenup-edge", edgeKey);
         init = { ...init, headers };
       }
     } catch {
@@ -290,7 +290,7 @@ function patchFetch() {
 export function installAndroidBridge() {
   patchFetch();
   installAndroidMediaLibrary();
-  (window as unknown as { linerElectron: LinerElectronApi }).linerElectron =
+  (window as unknown as { listenupElectron: ListenUpElectronApi }).listenupElectron =
     api;
   document.documentElement.classList.remove("bg-transparent");
   document.documentElement.classList.add("platform-android", "bg-bg-canvas");

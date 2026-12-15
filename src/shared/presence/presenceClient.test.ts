@@ -10,7 +10,7 @@ describe("PresenceClient", () => {
       async () =>
         new Response(null, {
           status: 204,
-          headers: { "x-liner-heartbeat-interval": "60" },
+          headers: { "x-listenup-heartbeat-interval": "60" },
         }),
     );
     vi.stubGlobal("fetch", fetchMock);

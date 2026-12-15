@@ -1,7 +1,7 @@
-Liner Source-Available & Non-Commercial Contribution License
+Listen Up Source-Available & Non-Commercial Contribution License
 Version 1.1 (2026)
 
-Copyright (c) 2024-2026 Liner Project Contributors & feralbureau.
+Copyright (c) 2024-2026 Listen Up Project Contributors & feralbureau.
 All Rights Reserved.
 
 ================================================================================
@@ -9,17 +9,17 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
 ================================================================================
 
 1. PREAMBLE & SOURCE-AVAILABLE STATUS
-   The source code of the Liner software ("Software") is made publicly available
+   The source code of the Listen Up software ("Software") is made publicly available
    to foster transparency, enable security review, and welcome collaborative
-   community contributions to the official Liner upstream project.
+   community contributions to the official Listen Up upstream project.
    
    THIS SOFTWARE IS SOURCE-AVAILABLE. IT IS NOT PUBLIC DOMAIN NOR UNRESTRICTED
    OPEN SOURCE. ANY USE, COPYING, MODIFICATION, OR REDISTRIBUTION OUTSIDE THE
    EXPLICIT PERMISSIONS OF THIS LICENSE IS STRICTLY PROHIBITED.
 
-   "Official Liner Services" means the servers, APIs and services operated or
+   "Official Listen Up Services" means the servers, APIs and services operated or
    expressly designated by the copyright holders for the Software, including
-   api.tryliner.fun, beta.tryliner.fun, staging.tryliner.fun and any successor
+   api.listenup.fun, beta.listenup.fun, staging.listenup.fun and any successor
    or additional service they announce as official.
 
 2. PERMITTED PERSONAL & EVALUATION USE
@@ -29,7 +29,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
    b) Compile, build, and run the Software locally solely for your own personal,
       private, non-commercial, and non-monetized use.
    c) Modify the Software locally for testing, debugging, or personal experimentation,
-      provided the modified Software keeps working only with the Official Liner
+      provided the modified Software keeps working only with the Official Listen Up
       Services as set out in Section 4(e).
 
 3. UPSTREAM CONTRIBUTION PERMISSION
@@ -37,12 +37,12 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
    this Software for the SOLE PURPOSE of developing, preparing, and submitting
    contributions (including bug fixes, feature improvements, performance patches,
    and documentation) back to the official upstream repository:
-   https://github.com/tryliner/desktop (or official Liner project repositories).
+   https://github.com/aszoidx3d/ListenUp (or official Listen Up project repositories).
 
    By submitting any modification or Pull Request to the official upstream project,
    you grant the project maintainers a perpetual, irrevocable, worldwide,
    royalty-free, assignable right and license to use, incorporate, modify,
-   relicense, and distribute your contribution as part of the Liner project.
+   relicense, and distribute your contribution as part of the Listen Up project.
 
 4. STRICT PROHIBITIONS & RESTRICTIONS
    Unless you have received prior express written authorization from the
@@ -61,25 +61,25 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
 
    c) NO CODE EXTRACTION OR ASSET THEFT:
       You may NOT copy, extract, harvest, or reuse core algorithms, security
-      and cryptographic subsystems (including liner-signer), custom audio
+      and cryptographic subsystems (including listenup-signer), custom audio
       processing logic, lyrics synchronization mechanics, visual shaders, or
       distinctive user interface designs from this Software for use in separate
       third-party applications or libraries.
 
    d) TRADEMARKS AND BRANDING:
       This license does NOT grant any right to use the trade names, trademarks,
-      service marks, logos ("Liner"), product design, or branding assets of the
+      service marks, logos ("Listen Up"), product design, or branding assets of the
       copyright holders.
 
    e) NO ALTERNATIVE BACKENDS:
       Any build, fork, branch, or modified version of the Software, including one
-      kept and run privately, must work only with the Official Liner Services.
+      kept and run privately, must work only with the Official Listen Up Services.
       You may NOT modify, configure, or run the Software or any derivative work
       so that it:
-        - connects to, depends on, or exchanges Liner account, library, playback,
+        - connects to, depends on, or exchanges Listen Up account, library, playback,
           lyrics, or other application data with any server, API, proxy, or
-          service other than the Official Liner Services;
-        - works without the Official Liner Services, or with them removed,
+          service other than the Official Listen Up Services;
+        - works without the Official Listen Up Services, or with them removed,
           stubbed, emulated, or replaced by your own or a third party's
           implementation;
         - bypasses, disables, or reimplements their authentication, request

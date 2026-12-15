@@ -14,7 +14,7 @@ import {
   resolveSoundCloudStream,
   toSoundCloudTrackId,
 } from "@/shared/media/soundcloud";
-import { resolveLinerStream } from "@/shared/media/liner/linerPlayback";
+import { resolveListenUpStream } from "@/shared/media/listenup/listenupPlayback";
 import { isLocalTrackId, localTrackAudioUrl } from "@/shared/media/local";
 import { savedAudioUrl, savedTrackRecord } from "@/shared/media/saved";
 import { isAbortError } from "@/shared/utils/abort";
@@ -22,7 +22,7 @@ import { log } from "@/shared/utils/logger";
 import { rememberStreamOrigin } from "./nowPlayingLog";
 import {
   fromInnertubeStream,
-  fromLinerStream,
+  fromListenUpStream,
   fromSoundCloudStream,
   fromTvProgressiveStream,
   fromTvStream,
@@ -146,10 +146,10 @@ async function resolveYoutubeTrack(
       `album row ${rowVideoId} is a ${track.audioVariant}, playing the song ${songId}`,
     );
   const videoId = songId ?? rowVideoId;
-  const liner = await resolveLinerStream(videoId, signal);
-  if (liner) {
-    log("cyan", "playback", `resolved liner audio (r2) for "${track.title}"`);
-    return fromLinerStream(liner, track);
+  const listenup = await resolveListenUpStream(videoId, signal);
+  if (listenup) {
+    log("cyan", "playback", `resolved listenup audio (r2) for "${track.title}"`);
+    return fromListenUpStream(listenup, track);
   }
   return resolveYoutubeAudio(videoId, progressive, signal);
 }

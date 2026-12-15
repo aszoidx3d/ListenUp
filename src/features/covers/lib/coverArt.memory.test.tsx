@@ -159,7 +159,7 @@ describe("cover registry memory", () => {
     const pending = preloadCoverArt(proxyable);
     const img = constructed[0];
     img.dispatchEvent(new Event("error"));
-    await vi.waitFor(() => expect(img.src).toContain("covers.tryliner.fun"));
+    await vi.waitFor(() => expect(img.src).toContain("covers.listenup.fun"));
     img.dispatchEvent(new Event("load"));
     await pending;
     expect(isCoverReady(proxyable)).toBe(true);

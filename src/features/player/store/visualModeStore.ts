@@ -26,7 +26,7 @@ export const useVisualModeStore = create<VisualModeState>()(
       setLyricsEnabled: (enabled) => set({ lyricsEnabled: enabled }),
     }),
     {
-      name: "liner_visual_mode",
+      name: "listenup_visual_mode",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         mode: state.mode,

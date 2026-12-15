@@ -16,13 +16,13 @@ export function localFileId(trackId: string): string {
 
 export function localTrackAudioUrl(trackId: string): string {
   const id = localFileId(trackId);
-  return resolveMediaUrl("local-audio", id, `liner-local://audio/${id}`);
+  return resolveMediaUrl("local-audio", id, `listenup-local://audio/${id}`);
 }
 
 export function localTrackCoverUrl(fileId: string): string {
   return resolveMediaUrl(
     "local-cover",
     fileId,
-    `liner-local://cover/${fileId}`,
+    `listenup-local://cover/${fileId}`,
   );
 }

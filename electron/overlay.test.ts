@@ -98,7 +98,7 @@ const electron = vi.hoisted(() => {
       globalShortcut: { register: () => true, unregister: () => {} },
       app: {
         getPath: () =>
-          require("node:os").tmpdir() + "/liner-overlay-test-missing",
+          require("node:os").tmpdir() + "/listenup-overlay-test-missing",
       },
     },
   };

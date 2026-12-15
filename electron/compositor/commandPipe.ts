@@ -13,7 +13,7 @@ export interface CommandPipe {
 
 function pipePath(): string {
   const base = process.env.XDG_RUNTIME_DIR || os.tmpdir();
-  return path.join(base, `liner-${process.pid}.cmd`);
+  return path.join(base, `listenup-${process.pid}.cmd`);
 }
 
 function shellQuote(value: string): string {

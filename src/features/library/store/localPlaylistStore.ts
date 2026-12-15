@@ -9,7 +9,7 @@ import type {
   LibraryPlaylistSummary,
 } from "../hooks/usePlaylists";
 
-const STORAGE_KEY = "liner:local-playlists-v1";
+const STORAGE_KEY = "listenup:local-playlists-v1";
 
 export interface LocalPlaylistItem {
   id: string;

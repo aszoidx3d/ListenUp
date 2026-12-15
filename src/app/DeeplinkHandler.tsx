@@ -8,12 +8,12 @@ interface DeeplinkTarget {
   id: string;
 }
 
-// opens shared entities arriving via liner:// deeplinks (main pre-validates)
+// opens shared entities arriving via listenup:// deeplinks (main pre-validates)
 export default function DeeplinkHandler() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const off = window.linerElectron?.onDeeplink((target: DeeplinkTarget) => {
+    const off = window.listenupElectron?.onDeeplink((target: DeeplinkTarget) => {
       void (async () => {
         try {
           switch (target.type) {

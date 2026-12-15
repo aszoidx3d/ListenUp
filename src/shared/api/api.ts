@@ -574,7 +574,7 @@ export function resolveApiErrorMessage(
   return t(fallbackKey);
 }
 
-// ---- Types from @liner/contracts --------------------------------------------
+// ---- Types from @listenup/contracts --------------------------------------------
 
 export type {
   SearchType,

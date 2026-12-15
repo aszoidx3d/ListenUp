@@ -1,8 +1,8 @@
-// signs outgoing api requests with canonical headers: x-liner-signature, timestamp, nonce
+// signs outgoing api requests with canonical headers: x-listenup-signature, timestamp, nonce
 export interface SignedHeaders {
-  "x-liner-signature"?: string;
-  "x-liner-timestamp"?: string;
-  "x-liner-nonce"?: string;
+  "x-listenup-signature"?: string;
+  "x-listenup-timestamp"?: string;
+  "x-listenup-nonce"?: string;
 }
 
 // maintains clock delta between client and server (ms)
@@ -20,8 +20,8 @@ export function syncServerTime(dateHeaderOrMs: string | number | Date): number {
   if (!Number.isNaN(serverMs) && serverMs > 0) {
     serverTimeOffsetMs = serverMs - Date.now();
     // notify electron main process to sync its native signer clock
-    if (typeof window !== "undefined" && window.linerElectron?.syncServerTime) {
-      window.linerElectron.syncServerTime(serverMs).catch(() => {});
+    if (typeof window !== "undefined" && window.listenupElectron?.syncServerTime) {
+      window.listenupElectron.syncServerTime(serverMs).catch(() => {});
     }
   }
   return serverTimeOffsetMs;
@@ -38,7 +38,7 @@ export function getAdjustedTimestamp(): number {
 function isElectron(): boolean {
   return (
     typeof window !== "undefined" &&
-    typeof window.linerElectron?.signRequest === "function"
+    typeof window.listenupElectron?.signRequest === "function"
   );
 }
 
@@ -51,7 +51,7 @@ export async function signApiRequest(
   if (!isElectron()) {
     if (import.meta.env.DEV) {
       console.warn(
-        "[Signer] Not running in Electron environment (window.linerElectron is undefined). Outgoing requests will NOT have HMAC headers.",
+        "[Signer] Not running in Electron environment (window.listenupElectron is undefined). Outgoing requests will NOT have HMAC headers.",
       );
     }
     return {};
@@ -61,7 +61,7 @@ export async function signApiRequest(
   const timestamp = customTimestamp ?? getAdjustedTimestamp();
 
   try {
-    const res = await window.linerElectron!.signRequest({
+    const res = await window.listenupElectron!.signRequest({
       method: method.toUpperCase().trim(),
       path: cleanPath,
       body: body ?? undefined,
@@ -72,9 +72,9 @@ export async function signApiRequest(
       console.error("[Signer] Native signer error:", res.error);
     } else if (res && res.signature) {
       return {
-        "x-liner-signature": res.signature,
-        "x-liner-timestamp": String(res.timestamp ?? timestamp),
-        "x-liner-nonce": res.nonce,
+        "x-listenup-signature": res.signature,
+        "x-listenup-timestamp": String(res.timestamp ?? timestamp),
+        "x-listenup-nonce": res.nonce,
       };
     }
   } catch (err) {

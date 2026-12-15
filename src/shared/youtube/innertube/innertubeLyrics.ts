@@ -4,7 +4,7 @@
 //      - the web client returns plain lyrics in a musicDescriptionShelfRenderer
 //      - the Android Music client returns timed lines in timedLyricsModel
 //
-// Timed lines are converted to LRC so Liner's existing parser can render them
+// Timed lines are converted to LRC so Listen Up's existing parser can render them
 // with line-level sync. Everything here is anonymous: no account is required.
 import {
   postInnertube,
@@ -21,7 +21,7 @@ import type {
 } from "@/shared/contracts/lyrics";
 
 export interface YtMusicLyricsResult {
-  /** LRC (timed) or plain text, ready for Liner's lyrics parser. */
+  /** LRC (timed) or plain text, ready for Listen Up's lyrics parser. */
   lyrics: string;
   /** e.g. "Source: LyricFind". */
   source: string;
@@ -276,7 +276,7 @@ export async function fetchYtMusicLyrics(
   }
 }
 
-/** Wraps a YouTube Music result in the candidate shape Liner caches/renders. */
+/** Wraps a YouTube Music result in the candidate shape Listen Up caches/renders. */
 export function createLyricsCandidateFromYtMusic(
   trackTitle: string,
   trackArtists: string,

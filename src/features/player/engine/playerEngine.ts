@@ -44,7 +44,7 @@ import {
 import { preloadCoverArt } from "@/features/covers";
 import { useVisualModeStore } from "../store/visualModeStore";
 import { preloadArtistAvatars } from "@/features/artist/lib/artistAvatar";
-import { linerDb, type CachedLyricsRecord } from "@/shared/storage";
+import { listenupDb, type CachedLyricsRecord } from "@/shared/storage";
 import { debouncedStorage } from "@/shared/utils/storage";
 import { showToast } from "@/shared/ui";
 import { createTranslatorSync, getStoredLocale } from "@/languages";
@@ -717,7 +717,7 @@ class PlayerEngine {
       playerRuntime?.cancelPendingLoad();
     }
     const audioEl = document.getElementById(
-      "liner-audio",
+      "listenup-audio",
     ) as HTMLAudioElement | null;
     if (audioEl && !Number.isNaN(audioEl.currentTime)) {
       store.setPosition(Math.round(audioEl.currentTime * 1000));
@@ -1543,7 +1543,7 @@ class PlayerEngine {
     }
     void loadAmbientScript(nextTrack.id);
 
-    void linerDb.putTrack(nextTrack);
+    void listenupDb.putTrack(nextTrack);
 
     if (playerRuntime) {
       void playerRuntime.preloadTrack(nextTrack);
@@ -1563,7 +1563,7 @@ class PlayerEngine {
 
     const prefetchPromise = (async () => {
       try {
-        const existing = await linerDb.getLyrics(trackId);
+        const existing = await listenupDb.getLyrics(trackId);
         if (existing) {
           const lastChecked = existing.lastCheckedAt || 0;
           if (Date.now() - lastChecked < SEVEN_DAYS_MS) {
@@ -1611,7 +1611,7 @@ class PlayerEngine {
 
         if (bestCandidate && shouldCacheLyricsCandidate(bestCandidate)) {
           lyricsCache.set(trackId, bestCandidate, providers);
-          void linerDb.putLyrics({
+          void listenupDb.putLyrics({
             trackId,
             syncLevel: bestCandidate.syncLevel,
             quality: bestCandidate.quality.total,
@@ -1718,7 +1718,7 @@ class PlayerEngine {
       memoryCached || null;
     if (!cached) {
       try {
-        cached = await linerDb.getLyrics(trackId);
+        cached = await listenupDb.getLyrics(trackId);
       } catch {
         cached = null;
       }
@@ -1779,7 +1779,7 @@ class PlayerEngine {
         return;
       }
 
-      void linerDb.updateLyricsChecked(trackId);
+      void listenupDb.updateLyricsChecked(trackId);
     } else {
       lyricsStore.setLyricsState({
         lyricsLoading: true,
@@ -1801,7 +1801,7 @@ class PlayerEngine {
         await this.inFlightLyricsPrefetches.get(trackId);
         if (token !== this.lyricsLoadToken || controller.signal.aborted) return;
         const freshCached =
-          lyricsCache.get(trackId) || (await linerDb.getLyrics(trackId));
+          lyricsCache.get(trackId) || (await listenupDb.getLyrics(trackId));
         if (freshCached && freshCached.candidate) {
           const parsed = parseRawLyrics(
             freshCached.candidate.lyrics.content,
@@ -1882,7 +1882,7 @@ class PlayerEngine {
             });
             if (shouldCacheLyricsCandidate(candidate)) {
               lyricsCache.set(trackId, candidate, updatedProviders);
-              void linerDb.putLyrics({
+              void listenupDb.putLyrics({
                 trackId,
                 syncLevel: candidate.syncLevel,
                 quality: candidate.quality.total,
@@ -1921,7 +1921,7 @@ class PlayerEngine {
             const currentProviders =
               useLyricsStore.getState().availableProviders;
             lyricsCache.set(trackId, bestCandidate, currentProviders);
-            void linerDb.putLyrics({
+            void listenupDb.putLyrics({
               trackId,
               syncLevel: bestCandidate.syncLevel,
               quality: bestCandidate.quality.total,
@@ -1947,7 +1947,7 @@ class PlayerEngine {
                 : "done, no lyrics found",
           );
 
-          // Fallback to YouTube Music lyrics when Liner's providers return
+          // Fallback to YouTube Music lyrics when Listen Up's providers return
           // nothing. This works for signed-out users too.
           if (!bestCandidate && !event.instrumental) {
             await this.loadYtMusicLyrics(track, controller, token);
@@ -1963,7 +1963,7 @@ class PlayerEngine {
         `stream failed: ${error instanceof Error ? error.message : String(error)}`,
       );
       if (!cached) {
-        // Signed-out users cannot reach Liner's lyrics providers, so fall
+        // Signed-out users cannot reach Listen Up's lyrics providers, so fall
         // straight through to the public YouTube Music lyrics.
         const fallback = await this.loadYtMusicLyrics(track, controller, token);
         if (!fallback) {
@@ -2066,7 +2066,7 @@ class PlayerEngine {
     })) as any;
 
     try {
-      void linerDb.putLyrics({
+      void listenupDb.putLyrics({
         trackId: track.id,
         syncLevel: candidate.syncLevel,
         quality: candidate.quality.total,

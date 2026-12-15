@@ -1,14 +1,14 @@
 import type { Session } from "electron";
 
 export const EDGE_HOSTS = [
-  "api.tryliner.fun",
-  "beta.tryliner.fun",
-  "staging.tryliner.fun",
+  "api.listenup.fun",
+  "beta.listenup.fun",
+  "staging.listenup.fun",
 ];
 
 export const EDGE_REQUEST_URLS = EDGE_HOSTS.map((host) => `*://${host}/*`);
 
-const EDGE_KEY_HEADER = "x-liner-edge";
+const EDGE_KEY_HEADER = "x-listenup-edge";
 const CLEARANCE_COOKIE = "cf_clearance";
 const EDGE_KEY_SHAPE = /^[A-Za-z0-9_-]{16,128}$/;
 const CLEARANCE_SHAPE = /^[A-Za-z0-9._-]{16,2048}$/;
@@ -70,7 +70,7 @@ export function withEdgeHeaders(
 
 function isZoneCookie(domain: string | undefined): boolean {
   const bare = (domain ?? "").replace(/^\./, "");
-  return bare === "tryliner.fun" || EDGE_HOSTS.includes(bare);
+  return bare === "listenup.fun" || EDGE_HOSTS.includes(bare);
 }
 
 export function watchClearance(session: Session): void {

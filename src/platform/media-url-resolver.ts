@@ -1,5 +1,5 @@
 // Lets a platform provide real URLs for media that desktop serves through the
-// privileged `liner-local://` scheme (Android cannot register custom schemes).
+// privileged `listenup-local://` scheme (Android cannot register custom schemes).
 export type MediaUrlKind =
   "local-audio" | "local-cover" | "saved-audio" | "saved-cover";
 

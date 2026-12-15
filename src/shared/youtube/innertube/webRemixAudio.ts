@@ -73,7 +73,7 @@ async function mintContentPoToken(videoId: string): Promise<string> {
   const mint =
     typeof window === "undefined"
       ? undefined
-      : window.linerElectron?.mintPoToken;
+      : window.listenupElectron?.mintPoToken;
   const token = mint ? await mint(videoId) : undefined;
   // the android shim answers every unknown bridge call with an async no-op, so
   // a missing minter used to leak the string "undefined" into `pot=`
@@ -82,7 +82,7 @@ async function mintContentPoToken(videoId: string): Promise<string> {
     token === "undefined" ||
     token.length < MIN_PO_TOKEN_LENGTH
   )
-    throw new InnertubeError("PO tokens need a newer Liner app version.", 501);
+    throw new InnertubeError("PO tokens need a newer Listen Up app version.", 501);
   return token;
 }
 

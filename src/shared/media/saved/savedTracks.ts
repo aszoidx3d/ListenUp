@@ -33,7 +33,7 @@ export function savedAudioUrl(record: SavedTrackRecord): string {
   return resolveMediaUrl(
     "saved-audio",
     record.key,
-    `liner-local://saved-audio/${record.key}`,
+    `listenup-local://saved-audio/${record.key}`,
   );
 }
 
@@ -41,7 +41,7 @@ export function savedCoverUrl(record: SavedTrackRecord): string {
   return resolveMediaUrl(
     "saved-cover",
     record.key,
-    `liner-local://saved-cover/${record.key}`,
+    `listenup-local://saved-cover/${record.key}`,
   );
 }
 
@@ -82,7 +82,7 @@ export async function readSavedLyrics<T>(
   isValid: (value: unknown) => value is T,
 ): Promise<T | null> {
   if (!isSavedTrack(trackId)) return null;
-  const stored = await window.linerElectron
+  const stored = await window.listenupElectron
     ?.savedTracksGetLyrics(trackId)
     .catch(() => null);
   return isValid(stored) ? stored : null;

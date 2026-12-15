@@ -21,9 +21,9 @@ interface DiscordSettingsState extends DiscordRpcSettings {
 function notifyElectron(patch: Partial<DiscordRpcSettings>) {
   if (
     typeof window !== "undefined" &&
-    window.linerElectron?.discordUpdateSettings
+    window.listenupElectron?.discordUpdateSettings
   ) {
-    window.linerElectron.discordUpdateSettings(patch);
+    window.listenupElectron.discordUpdateSettings(patch);
   }
 }
 
@@ -73,7 +73,7 @@ export const useDiscordSettingsStore = create<DiscordSettingsState>()(
       },
     }),
     {
-      name: "liner_discord_settings_v1",
+      name: "listenup_discord_settings_v1",
       storage: createJSONStorage(() => debouncedStorage),
       partialize: (state): DiscordRpcSettings => ({
         enabled: state.enabled,

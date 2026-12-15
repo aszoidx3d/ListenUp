@@ -70,7 +70,7 @@ export {
 export {
   prefersAccountPlayback,
   prefersSignInPrompt,
-  prefersSignOutWithLiner,
+  prefersSignOutWithListenUp,
   useYoutubePreferences,
 } from "./auth/youtubePreferences";
 export {

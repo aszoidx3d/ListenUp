@@ -1,7 +1,7 @@
 // Android implementation of the local-library / saved-tracks bridge methods.
 //
 // Desktop stores these as files on disk and serves them through the
-// privileged `liner-local://` scheme. Android WebView cannot register custom
+// privileged `listenup-local://` scheme. Android WebView cannot register custom
 // schemes, so the same payloads live in IndexedDB and are exposed through
 // object URLs. Object URLs only hold a handle on the blob (the bytes stay on
 // disk), so pre-resolving one per track is cheap.
@@ -20,7 +20,7 @@ import type {
 import type { SavedTracksPartUsage } from "../../electron/saved-tracks/types";
 import { setMediaUrlResolver, type MediaUrlKind } from "./media-url-resolver";
 
-const DB_NAME = "liner.android.media";
+const DB_NAME = "listenup.android.media";
 const DB_VERSION = 1;
 
 const LOCAL_TRACKS = "localTracks";

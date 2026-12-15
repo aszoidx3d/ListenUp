@@ -567,7 +567,7 @@
       },
       "show_download_button": {
         "title": "Botón 'Descargar Listen Up'",
-        "description": "Añade un botón interactivo que enlaza a tryListen Up.fun para descargar la aplicación."
+        "description": "Añade un botón interactivo que enlaza a tryListenUp.fun para descargar la aplicación."
       },
       "status": {
         "connected": "Conectado a Discord ({user})",

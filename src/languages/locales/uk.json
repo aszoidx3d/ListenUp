@@ -733,7 +733,7 @@
         "title": "Синхронізувати бібліотеку",
         "description": "Показувати плейлисти з акаунта YouTube у бібліотеці поруч із плейлистами Listen Up."
       },
-      "sign_out_with_Listen Up": {
+      "sign_out_with_ListenUp": {
         "title": "Виходити разом із Listen Up",
         "description": "Виходити з YouTube, коли ви виходите з акаунта Listen Up."
       },
@@ -781,7 +781,7 @@
       },
       "show_download_button": {
         "title": "Кнопка «Завантажити Listen Up»",
-        "description": "Додавати кнопку з посиланням на tryListen Up.fun для завантаження додатку."
+        "description": "Додавати кнопку з посиланням на tryListenUp.fun для завантаження додатку."
       },
       "status": {
         "connected": "Підключено до Discord ({user})",

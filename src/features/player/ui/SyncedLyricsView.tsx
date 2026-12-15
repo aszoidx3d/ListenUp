@@ -8,7 +8,7 @@ const FRAME_MS = 32;
 const ACTIVE_LEAD_MS = 90;
 
 function audioMs(): number | null {
-  const audio = document.getElementById("liner-audio") as HTMLAudioElement | null;
+  const audio = document.getElementById("listenup-audio") as HTMLAudioElement | null;
   if (!audio || Number.isNaN(audio.currentTime)) return null;
   return audio.currentTime * 1000;
 }

@@ -642,7 +642,7 @@
       },
       "show_download_button": {
         "title": "Tombol 'Unduh Listen Up'",
-        "description": "Tambahkan tombol interaktif yang menautkan ke tryListen Up.fun untuk mengunduh aplikasi."
+        "description": "Tambahkan tombol interaktif yang menautkan ke tryListenUp.fun untuk mengunduh aplikasi."
       },
       "status": {
         "connected": "Terhubung ke Discord ({user})",

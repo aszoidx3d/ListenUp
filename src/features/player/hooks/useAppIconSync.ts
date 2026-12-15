@@ -82,13 +82,13 @@ export function useAppIconSync() {
     let active = true;
 
     const layout =
-      window.linerElectron?.platform === "darwin" ? MAC_DOCK : FULL_BLEED;
+      window.listenupElectron?.platform === "darwin" ? MAC_DOCK : FULL_BLEED;
 
     void renderIconDataUrl(isLight, layout).then((dataUrl) => {
       if (!active || !dataUrl) return;
 
-      if (window.linerElectron?.setAppIcon) {
-        window.linerElectron.setAppIcon(dataUrl, {
+      if (window.listenupElectron?.setAppIcon) {
+        window.listenupElectron.setAppIcon(dataUrl, {
           isDefault: true,
         });
       }

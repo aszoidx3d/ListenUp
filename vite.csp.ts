@@ -12,10 +12,10 @@ function contentSecurityPolicy(isDev: boolean): string {
     `script-src ${scriptSources.join(" ")}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' * http: https: data: blob: liner-local:",
-    "media-src 'self' * http: https: data: blob: liner-local:",
+    "img-src 'self' * http: https: data: blob: listenup-local:",
+    "media-src 'self' * http: https: data: blob: listenup-local:",
     "connect-src 'self' * http: https: ws: wss: data: blob:",
-    `frame-src https://*.tryliner.fun${isDev ? " http://localhost:* http://127.0.0.1:*" : ""}`,
+    `frame-src https://*.listenup.fun${isDev ? " http://localhost:* http://127.0.0.1:*" : ""}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
@@ -26,7 +26,7 @@ function contentSecurityPolicy(isDev: boolean): string {
 export function contentSecurityPolicyPlugin(): Plugin {
   let isDev = false;
   return {
-    name: "liner-content-security-policy",
+    name: "listenup-content-security-policy",
     configResolved(config) {
       isDev = config.command === "serve";
     },

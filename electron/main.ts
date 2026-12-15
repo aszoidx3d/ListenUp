@@ -253,7 +253,7 @@ const shutdown = createShutdown({
   watchdogMs: 4000,
 });
 
-// liner:// deeplink support (share links bounce here from link.tryliner.fun)
+// listenup:// deeplink support (share links bounce here from link.listenup.fun)
 
 // cold-start url arrives before the window exists, stash it until renderer is ready
 let pendingDeeplink: DeeplinkTarget | null = findDeeplinkArg(process.argv)
@@ -289,7 +289,7 @@ function createWindow() {
     { width: MIN_WINDOW_WIDTH, height: MIN_WINDOW_HEIGHT },
   );
   mainWindow = new BrowserWindow({
-    title: "Liner",
+    title: "Listen Up",
     icon: path.join(process.env.VITE_PUBLIC!, "icon.png"),
     ...(restoredBounds ?? {
       width: DEFAULT_WINDOW_WIDTH,
@@ -542,12 +542,12 @@ useChannelData(app);
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   console.warn(
-    "\n\x1b[33m[Liner]\x1b[0m Another instance of Liner is already running in the background. Exiting development instance.\nTo run in development mode, please close the running Liner application first.\n",
+    "\n\x1b[33m[Listen Up]\x1b[0m Another instance of Listen Up is already running in the background. Exiting development instance.\nTo run in development mode, please close the running Listen Up application first.\n",
   );
   app.quit();
 } else {
   app.on("second-instance", (_event, argv) => {
-    // running instance gets here when xdg-open / os launches liner:// again
+    // running instance gets here when xdg-open / os launches listenup:// again
     const raw = findDeeplinkArg(argv);
     if (shutdown.isQuitting()) {
       // this process is on its way out and can no longer show a window; the new
@@ -576,14 +576,14 @@ if (!gotTheLock) {
   });
 
   app.whenReady().then(() => {
-    if (!app.isPackaged && process.env.LINER_DEV_SIGNING_SECRET) {
-      setDevSigningSecret(process.env.LINER_DEV_SIGNING_SECRET);
+    if (!app.isPackaged && process.env.LISTENUP_DEV_SIGNING_SECRET) {
+      setDevSigningSecret(process.env.LISTENUP_DEV_SIGNING_SECRET);
       console.log(
         "\x1b[43;30m signer \x1b[0m dev signing secret active (unpackaged build only)",
       );
     }
 
-    // register liner:// so browsers / xdg-open route share links to us
+    // register listenup:// so browsers / xdg-open route share links to us
     // (on linux the packaged .desktop carries the mime handler too)
     if (process.defaultApp && process.argv.length >= 2) {
       app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME, process.execPath, [
@@ -806,7 +806,7 @@ if (!gotTheLock) {
           return desktopName.trim();
         }
       } catch {}
-      return "liner";
+      return "listenup";
     };
 
     const installLinuxAppIcon = async (iconName: string, png: Buffer) => {
@@ -915,7 +915,7 @@ if (!gotTheLock) {
         let userAgentOverride: string | undefined;
         for (const [name, value] of Object.entries(details.requestHeaders)) {
           const lower = name.toLowerCase();
-          if (lower === "x-liner-user-agent") {
+          if (lower === "x-listenup-user-agent") {
             userAgentOverride = value;
           } else if (lower !== "origin" && lower !== "referer") {
             requestHeaders[name] = value;
@@ -1788,7 +1788,7 @@ if (!gotTheLock) {
                 url,
                 {
                   timeout: 6000,
-                  headers: { "user-agent": "liner-connectivity/1.0" },
+                  headers: { "user-agent": "listenup-connectivity/1.0" },
                 },
                 (res) => {
                   let body = "";
