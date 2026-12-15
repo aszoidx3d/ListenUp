@@ -1,0 +1,22 @@
+html.platform-android,
+html.platform-android body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  /* the desktop shell adds a 4px frame; on Android the webview is the frame */
+  padding: 0;
+  background: var(--color-bg-canvas, #000);
+}
+html.platform-android * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.platform-android input,
+html.platform-android textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* bigger touch targets for small icon buttons */
+html.platform-android button {
+  touch-action: manipulation;
+}
