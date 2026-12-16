@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <meta name="description" content="Listen Up is an Android music player with synced lyrics, local playlists, offline downloads, local imports and background playback.">
+  <meta property="og:title" content="Listen Up — Music, your way">
+  <meta property="og:description" content="An open-source Android music player with synced lyrics, playlists, downloads and background playback.">
+  <meta property="og:type" content="website">
+  <title>Listen Up — Music, your way</title>
+  <style>
+    :root { color-scheme: dark; --bg:#09090f; --panel:#13131d; --text:#f6f4ff; --muted:#aaa7bd; --accent:#b69cff; --line:#ffffff18; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:radial-gradient(ellipse at 50% -15%,#39275d 0,transparent 42%),var(--bg); line-height:1.6; }
+    a { color:inherit; }
+    .wrap { width:min(1080px,calc(100% - 40px)); margin:auto; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:750; letter-spacing:-.03em; font-size:1.15rem; text-decoration:none; }
+    .logo { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; color:#171020; background:linear-gradient(145deg,#e2d5ff,#9d77ef); font-size:20px; }
+    nav { display:flex; gap:22px; color:var(--muted); font-size:.92rem; }
+    nav a { text-decoration:none; } nav a:hover { color:var(--text); }
+    .hero { text-align:center; padding:94px 0 78px; }
+    .eyebrow { display:inline-flex; padding:6px 12px; border:1px solid #c3a8ff44; border-radius:999px; color:#d7c7ff; background:#b69cff12; font-size:.82rem; }
+    h1 { max-width:850px; margin:22px auto 16px; font-size:clamp(3rem,8vw,5.8rem); line-height:1.02; letter-spacing:-.07em; }
+    h1 span { color:#c4aaff; }
+    .lead { max-width:660px; margin:0 auto; color:var(--muted); font-size:clamp(1rem,2vw,1.2rem); }
+    .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:30px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 19px; border:1px solid var(--line); border-radius:13px; text-decoration:none; font-weight:650; transition:transform .18s,border-color .18s; }
+    .btn:hover { transform:translateY(-2px); border-color:#c4aaff88; }
+    .primary { color:#171020; background:linear-gradient(135deg,#e0d2ff,#a986f4); border:0; }
+    .note { margin-top:14px; color:#88859b; font-size:.82rem; }
+    .section { padding:54px 0; }
+    .section h2 { margin:0 0 10px; font-size:clamp(1.8rem,4vw,2.5rem); letter-spacing:-.045em; }
+    .section-intro { color:var(--muted); margin:0 0 26px; max-width:650px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .card { padding:22px; border:1px solid var(--line); border-radius:19px; background:linear-gradient(145deg,#ffffff0c,#ffffff05); }
+    .card .symbol { font-size:1.35rem; }
+    .card h3 { margin:10px 0 5px; font-size:1.05rem; }
+    .card p { margin:0; color:var(--muted); font-size:.93rem; }
+    .callout { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px; border:1px solid #c3a8ff35; border-radius:22px; background:linear-gradient(120deg,#38285a99,#171522cc); }
+    .callout h2 { margin:0 0 5px; } .callout p { margin:0; color:var(--muted); }
+    footer { margin-top:45px; padding:25px 0 38px; border-top:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:15px; color:var(--muted); font-size:.88rem; }
+    footer a { text-decoration:none; margin-left:15px; } footer a:hover { color:var(--text); }
+    @media(max-width:720px) { nav { gap:12px; font-size:.82rem; } .hero { padding:70px 0 58px; } .grid { grid-template-columns:1fr; } .callout { align-items:flex-start; flex-direction:column; } }
+    @media(max-width:420px) { .wrap { width:min(100% - 28px,1080px); } nav a:nth-child(2) { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./" aria-label="Listen Up home"><span class="logo" aria-hidden="true">♫</span> Listen Up</a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="eyebrow">Open-source Android music player</span>
+        <h1>Your music.<br><span>Your way.</span></h1>
+        <p class="lead">Listen Up brings music playback, synced lyrics, playlists and offline listening together in one Android app.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/aszoidx3d/ListenUp/raw/refs/heads/main/ListenUp.apk">Download APK</a>
+          <a class="btn" href="https://github.com/aszoidx3d/ListenUp">View source on GitHub ↗</a>
+        </div>
+        <p class="note">Android app · Open-source project</p>
+      </section>
+
+      <section class="section" id="features">
+        <h2>Made for the way you listen</h2>
+        <p class="section-intro">The essentials for finding music, keeping your library organised and listening on the go.</p>
+        <div class="grid">
+          <article class="card"><div class="symbol" aria-hidden="true">♫</div><h3>Music search and playback</h3><p>Search for music and play tracks from the app.</p></article>
+          <article class="card"><div class="symbol" aria-hidden="true">▤</div><h3>Synced lyrics</h3><p>Follow along with synced lyrics from YouTube Music and LRCLIB.</p></article>
+          <article class="card"><div class="symbol" aria-hidden="true">▦</div><h3>Your playlists</h3><p>Create local playlists and keep your saved tracks together.</p></article>
+          <article class="card"><div class="symbol" aria-hidden="true">⇩</div><h3>Offline listening</h3><p>Download tracks for offline playback and import local audio.</p></article>
+          <article class="card"><div class="symbol" aria-hidden="true">◖</div><h3>Background playback</h3><p>Keep listening in the background with notification controls.</p></article>
+          <article class="card"><div class="symbol" aria-hidden="true">⌘</div><h3>Open source</h3><p>Explore the code, report issues and follow project updates on GitHub.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="callout">
+          <div><h2>Give Listen Up a try.</h2><p>Get the Android APK or explore the project source.</p></div>
+          <div class="actions" style="margin:0">
+            <a class="btn primary" href="https://github.com/aszoidx3d/ListenUp/raw/refs/heads/main/ListenUp.apk">Download APK</a>
+            <a class="btn" href="https://github.com/aszoidx3d/ListenUp/issues">Report an issue</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© <span id="year">2026</span> Listen Up · Created by Abinas Panigrahy</span>
+      <span>
+        <a href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
+        <a href="FAQ.md">FAQ</a>
+        <a href="PRIVACY.md">Privacy</a>
+        <a href="STORAGE.md">Storage</a>
+      </span>
+    </footer>
+  </div>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
