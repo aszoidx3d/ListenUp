@@ -13,7 +13,6 @@ import CollectionPage from "@/features/collection/ui/CollectionPage";
 import PlayerPage from "@/features/player/ui/FullscreenPlayer";
 import { FullscreenRouteContext } from "@/features/navigation/fullscreenRouteContext";
 import KeepAlivePage from "./KeepAlivePage";
-import { useOfflineModeStore } from "@/features/connectivity";
 
 const KEPT_PAGES: ReadonlyArray<{ path: string; element: ReactElement }> = [
   {
@@ -35,18 +34,9 @@ const KEPT_PAGES: ReadonlyArray<{ path: string; element: ReactElement }> = [
 ];
 
 const PLAYER_PATH = "/player";
-const OFFLINE_PATHS = new Set([
-  "/",
-  "/library",
-  "/library/local",
-  "/library/cached",
-  "/library/saved",
-  PLAYER_PATH,
-]);
 
 export function AppRoutes() {
   const location = useLocation();
-  const offline = useOfflineModeStore((state) => state.offline);
   const inFullscreenOverlay = useContext(FullscreenRouteContext);
   const shellLocationRef = useRef(location);
   if (location.pathname !== PLAYER_PATH) shellLocationRef.current = location;
@@ -56,20 +46,15 @@ export function AppRoutes() {
   const shellLocation = shellLocationRef.current;
   const { pathname, search } = shellLocation;
   const isKept = KEPT_PAGES.some((page) => page.path === pathname);
-  const blocked = offline && !OFFLINE_PATHS.has(pathname);
 
   return (
     <>
       {KEPT_PAGES.map(({ path, element }) => (
-        <Activity
-          key={path}
-          mode={pathname === path && !blocked ? "visible" : "hidden"}
-        >
+        <Activity key={path} mode={pathname === path ? "visible" : "hidden"}>
           {element}
         </Activity>
       ))}
-      {blocked && <Navigate to="/library" replace />}
-      {!isKept && !blocked && (
+      {!isKept && (
         <div key={`${pathname}?${search}`} className="page-transition">
           <Routes location={shellLocation}>
             <Route path="/library/playlist" element={<PlaylistPage />} />

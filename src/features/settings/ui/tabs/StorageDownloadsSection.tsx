@@ -94,7 +94,7 @@ export function StorageDownloadsSection({
           }),
         });
       case "offline":
-        return t("settings.storage.liked_status.offline");
+        return t("settings.storage.liked_status.paused");
       case "limit":
         return t("settings.storage.liked_status.limit", {
           count: status.pending,

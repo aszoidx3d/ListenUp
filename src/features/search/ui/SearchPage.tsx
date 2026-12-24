@@ -25,7 +25,6 @@ import {
 } from "@/features/search";
 import SearchResultsList from "./SearchResultsList";
 import { SearchHistoryList } from "./SearchHistoryList";
-import { useOfflineModeStore } from "@/features/connectivity";
 import { usePlaylistsList, useExternalItems, useYoutubeLibraryItems } from "@/features/library/hooks";
 import { useLikesCover } from "@/features/library/hooks/useLikesCover";
 import { useSavedTracks } from "@/features/library/saved/hooks/useSavedTracks";
@@ -45,7 +44,6 @@ function SavedPlaylistsSection() {
   const { data: externalPlaylistItems = [] } = useExternalItems("playlist");
   const youtubeItems = useYoutubeLibraryItems();
   const { tracks: savedTracks, isLoading: savedTracksLoading } = useSavedTracks();
-  const offline = useOfflineModeStore((s) => s.offline);
 
   const playlistItems: LibraryItemViewModel[] = useMemo(() => {
     if (!playlistsData) return [];
@@ -133,7 +131,7 @@ function SavedPlaylistsSection() {
         ))}
       </div>
 
-      {!offline && allPlaylists.length === 0 && (
+      {allPlaylists.length === 0 && (
         <p className="mt-[10px] text-caption text-text-tertiary m-0">
           {t("library.empty_playlists_hint")}
         </p>
@@ -145,7 +143,6 @@ function SavedPlaylistsSection() {
 export default function SearchPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const offline = useOfflineModeStore((s) => s.offline);
   const likesCover = useLikesCover();
   usePageBackdrop(likesCover, { blur: 56, dim: 0.22 });
 
@@ -177,15 +174,15 @@ export default function SearchPage() {
   const historyItems = useSearchHistoryStore((s) => s.items);
 
   const { items: allResults, loading: allLoading, hasLoaded: allHasLoaded, runNow: runAllNow, partialWarning } =
-    useSearchAll(searchQuery, { enabled: !offline && isAll, limit: 20, debounceMs: 320 });
+    useSearchAll(searchQuery, { enabled: isAll, limit: 20, debounceMs: 320 });
   const { tracks: trackResults, loading: trackLoading, hasLoaded: trackHasLoaded, runNow: runTrackNow } =
-    useSearchTracks(searchQuery, { enabled: !offline && isTrack, limit: 20, debounceMs: 320 });
+    useSearchTracks(searchQuery, { enabled: isTrack, limit: 20, debounceMs: 320 });
   const { artists: artistResults, loading: artistLoading, hasLoaded: artistHasLoaded, runNow: runArtistNow } =
-    useSearchArtists(searchQuery, { enabled: !offline && isArtist, limit: 20, debounceMs: 320 });
+    useSearchArtists(searchQuery, { enabled: isArtist, limit: 20, debounceMs: 320 });
   const { albums: albumResults, loading: albumLoading, hasLoaded: albumHasLoaded, runNow: runAlbumNow } =
-    useSearchAlbums(searchQuery, { enabled: !offline && isAlbum, limit: 20, debounceMs: 320 });
+    useSearchAlbums(searchQuery, { enabled: isAlbum, limit: 20, debounceMs: 320 });
   const { playlists: playlistResults, loading: playlistLoading, hasLoaded: playlistHasLoaded, runNow: runPlaylistNow } =
-    useSearchPlaylists(searchQuery, { enabled: !offline && isPlaylist, limit: 20, debounceMs: 320 });
+    useSearchPlaylists(searchQuery, { enabled: isPlaylist, limit: 20, debounceMs: 320 });
 
   const updateSearchMask = useCallback(() => {
     const el = searchScrollRef.current;

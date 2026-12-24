@@ -7,7 +7,6 @@ import { useLikesCover } from "@/features/library/hooks/useLikesCover";
 import { useSavedTracks } from "@/features/library/saved/hooks/useSavedTracks";
 import cachedSongsCover from "@/assets/cached-songs-cover.svg";
 import localFilesCover from "@/assets/local-files-cover.svg";
-import { useOfflineModeStore } from "@/features/connectivity";
 import CoverImage from "@/features/covers/ui/CoverImage";
 import { useTranslation } from "@/languages";
 import { Tooltip } from "@/shared/ui";
@@ -171,41 +170,7 @@ function OnlineSidebarLibrary() {
   return <SidebarLibraryList items={items} />;
 }
 
-function OfflineSidebarLibrary() {
-  const { t } = useTranslation();
-  const likesCover = useLikesCover();
-  const { tracks: savedLikes, isLoading: savedLoading } = useSavedTracks();
-
-  const items: SidebarLibraryItem[] = [
-    ...(savedLikes.length > 0 || savedLoading
-      ? [
-          {
-            key: "saved",
-            title: t("library.saved.title"),
-            href: "/library/saved",
-            cover: <SvgCover src={likesCover} />,
-          },
-        ]
-      : []),
-    {
-      key: "cached",
-      title: t("library.cached.title"),
-      href: "/library/cached",
-      cover: <SvgCover src={cachedSongsCover} />,
-    },
-    {
-      key: "local",
-      title: t("library.local.title"),
-      href: "/library/local",
-      cover: <SvgCover src={localFilesCover} />,
-    },
-  ];
-
-  return <SidebarLibraryList items={items} />;
-}
-
 /** Library shortcuts under the nav group, same set and order as the library page. */
 export function SidebarLibrary() {
-  const offline = useOfflineModeStore((state) => state.offline);
-  return offline ? <OfflineSidebarLibrary /> : <OnlineSidebarLibrary />;
+  return <OnlineSidebarLibrary />;
 }

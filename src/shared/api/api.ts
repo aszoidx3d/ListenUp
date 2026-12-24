@@ -26,14 +26,12 @@ import { isLocalTrackId } from "@/shared/media/local";
 import { showToast } from "@/shared/ui/Toast";
 import { createTranslatorSync, getStoredLocale } from "@/languages";
 import {
-  connectionToastsMuted,
   isConnectivityFailure,
   isPlaybackPath,
   recordConnectivityFailure,
   statusOf,
   stripQuery,
 } from "@/features/connectivity";
-import { enterOfflineMode } from "@/features/connectivity/engine/offlineController";
 
 function translate(key: string, vars?: Record<string, string | number>) {
   try {
@@ -41,20 +39,6 @@ function translate(key: string, vars?: Record<string, string | number>) {
   } catch {
     return key;
   }
-}
-
-function offlineModeAction() {
-  return {
-    label: translate("offline.use_offline"),
-    onClick: () =>
-      enterOfflineMode(
-        "auto",
-        true,
-        typeof navigator !== "undefined" && !navigator.onLine
-          ? "offline"
-          : "server",
-      ),
-  };
 }
 
 // This build is account-free. Account-only endpoints are simply skipped rather
@@ -121,12 +105,10 @@ async function fetchWithTimeout(
     return res;
   } catch (err: any) {
     if (didTimeout) {
-      if (!connectionToastsMuted())
-        showToast(translate("common.error_timeout_title"), "error", {
-          id: "network-timeout-toast",
-          description: translate("common.error_network"),
-          action: offlineModeAction(),
-        });
+      showToast(translate("common.error_timeout_title"), "error", {
+        id: "network-timeout-toast",
+        description: translate("common.error_network"),
+      });
       throw new ApiError(
         0,
         "Request timed out. Please check your network connection.",
@@ -136,12 +118,10 @@ async function fetchWithTimeout(
     if (userSignal?.aborted) {
       throw err;
     }
-    if (!connectionToastsMuted())
-      showToast(translate("common.error_network_title"), "error", {
-        id: "network-error-toast",
-        description: translate("common.error_network"),
-        action: offlineModeAction(),
-      });
+    showToast(translate("common.error_network_title"), "error", {
+      id: "network-error-toast",
+      description: translate("common.error_network"),
+    });
     throw new ApiError(
       0,
       "Network error. Unable to reach server.",
@@ -470,7 +450,7 @@ async function executeRequest<T>(
           ? body.requestId
           : undefined);
 
-    if (res.status >= 500 && !connectionToastsMuted()) {
+    if (res.status >= 500) {
       showToast(translate("common.error_server_title"), "error", {
         id: `server-error-${res.status}`,
         description: translate("common.error_server"),

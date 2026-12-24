@@ -566,7 +566,7 @@ function LibraryPlaylistContent() {
             onClick={() => void reloadLikedTracks()}
             className="mt-[10px] !h-[36px] !rounded-[10px] !border-0 px-[16px]"
           >
-            {t("offline.try_again")}
+            {t("common.retry")}
           </Button>
         ) : null}
       </div>

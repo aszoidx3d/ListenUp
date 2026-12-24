@@ -61,7 +61,6 @@ import {
 import { fetchLrclibLyrics } from "@/shared/lyrics/lrclibClient";
 import { findYoutubeStandIn } from "./youtubeStandIn";
 import { OFFLINE_UNAVAILABLE_MESSAGE } from "@/features/connectivity/store/offlineModeStore";
-import { noteYoutubeTrouble } from "@/features/connectivity/engine/offlineController";
 
 const MAX_CONSECUTIVE_AUTO_SKIPS = 3;
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1304,9 +1303,6 @@ class PlayerEngine {
     if (info.message.startsWith(OFFLINE_UNAVAILABLE_MESSAGE)) {
       this.consecutiveOfflineSkips += 1;
       if (this.consecutiveOfflineSkips > store.queue.length) {
-        showToast(translate("offline.nothing_playable"), "info", {
-          id: "offline-skip",
-        });
         this.consecutiveOfflineSkips = 0;
         this.stopPlayback();
         store.setStatus("idle");
@@ -1315,16 +1311,11 @@ class PlayerEngine {
         store.setCurrentTrack(null, -1);
         return;
       }
-      showToast(translate("offline.skipped_title"), "info", {
-        id: "offline-skip",
-        description: translate("offline.skipped_desc"),
-      });
       void this.skipNext(false);
       return;
     }
     // youtube refusing every stream is about the connection (vpn, proxy, flagged ip), not this track
     const refused = info.message.startsWith(STREAMS_REFUSED_MESSAGE);
-    noteYoutubeTrouble(refused ? "refused" : "failed");
     const refusedToast = {
       description: translate("player.youtube_refused_description"),
     };

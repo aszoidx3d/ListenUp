@@ -2,7 +2,6 @@ import { Link, useLocation } from "react-router-dom";
 import { sidebarNavItems } from "@/features/navigation/data/navigation";
 import { useTranslation } from "@/languages";
 import { cn } from "@/shared/lib";
-import { useOfflineModeStore } from "@/features/connectivity";
 import { useModalStore } from "@/features/library";
 
 interface MobileNavProps {
@@ -16,7 +15,6 @@ export default function MobileNav({
 }: MobileNavProps) {
   const { pathname } = useLocation();
   const { t } = useTranslation();
-  const offline = useOfflineModeStore((s) => s.offline);
   const openSettings = useModalStore((s) => s.openSettings);
 
   const isActive = (id: string, href?: string) => {
@@ -30,9 +28,7 @@ export default function MobileNav({
 
   return (
     <nav className="relative z-[60] shrink-0 flex items-stretch justify-around border-t border-white/10 bg-bg-panel/75 backdrop-blur-2xl pt-1.5 pb-[max(env(safe-area-inset-bottom),10px)]">
-      {sidebarNavItems
-        .filter((i) => !offline || i.id === "library" || i.id === "settings" || i.id === "search")
-        .map((item) => {
+      {sidebarNavItems.map((item) => {
           const active = isActive(item.id, item.href);
           const Icon = item.Icon;
           const label = t(`common.sidebar.${item.id}`) || item.label;

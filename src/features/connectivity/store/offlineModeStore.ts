@@ -16,12 +16,6 @@ export const OFFLINE_UNAVAILABLE_MESSAGE = "Not saved on this device";
 
 export type OfflineSource = "auto" | "manual";
 
-const ISSUE_PRIORITY: Record<IssueGroup, number> = {
-  youtube: 0,
-  server: 1,
-  offline: 2,
-};
-
 interface OfflineModeState {
   offline: boolean;
   source: OfflineSource | null;
@@ -42,19 +36,14 @@ interface OfflineModeState {
   dismissIssue: () => void;
 }
 
-function persistManual(on: boolean): void {
+function persistManual(_on: boolean): void {
   try {
-    if (on) localStorage.setItem(OFFLINE_MODE_KEY, "1");
-    else localStorage.removeItem(OFFLINE_MODE_KEY);
+    localStorage.removeItem(OFFLINE_MODE_KEY);
   } catch {}
 }
 
 export function readManualOfflineMode(): boolean {
-  try {
-    return localStorage.getItem(OFFLINE_MODE_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 let inFlight: Promise<ConnectionVerdict> | null = null;
@@ -71,14 +60,14 @@ export const useOfflineModeStore = create<OfflineModeState>((set, get) => ({
   issue: null,
   dismissed: [],
 
-  enter: (source, reason = null) => {
-    persistManual(source === "manual");
-    set({ offline: true, source, reason, issue: null });
+  enter: (_source, _reason = null) => {
+    persistManual(false);
+    set({ offline: false, source: null, reason: null, issue: null });
   },
 
   leave: () => {
     persistManual(false);
-    set({ offline: false, source: null, reason: null });
+    set({ offline: false, source: null, reason: null, issue: null });
   },
 
   check: () => {
@@ -109,14 +98,8 @@ export const useOfflineModeStore = create<OfflineModeState>((set, get) => ({
     return verdict ? connectionIssue(verdict, youtube) : null;
   },
 
-  openIssue: (issue) => {
-    const { offline, dismissed, issue: current } = get();
-    const group = issueGroup(issue);
-    if (offline || dismissed.includes(group)) return false;
-    if (current && ISSUE_PRIORITY[issueGroup(current)] > ISSUE_PRIORITY[group])
-      return false;
-    set({ issue });
-    return true;
+  openIssue: (_issue) => {
+    return false;
   },
 
   closeIssue: () => set({ issue: null }),

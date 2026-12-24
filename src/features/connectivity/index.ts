@@ -9,7 +9,6 @@ export {
   statusOf,
   stripQuery,
 } from "./lib/failureKind";
-export { default as ConnectionIssueModal } from "./ui/ConnectionIssueModal";
 export {
   useOfflineModeStore,
   isOfflineMode,
