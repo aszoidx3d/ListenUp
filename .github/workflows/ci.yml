@@ -17,6 +17,9 @@ jobs:
     name: Lint, format, types, build, tests
     runs-on: ubuntu-latest
     steps:
+      - name: Initialize SHA-256 Git repository
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

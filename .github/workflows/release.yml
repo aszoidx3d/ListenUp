@@ -14,6 +14,9 @@ jobs:
     name: Build Linux
     runs-on: ubuntu-latest
     steps:
+      - name: Initialize SHA-256 Git repository
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -51,6 +54,9 @@ jobs:
     name: Build Windows
     runs-on: windows-latest
     steps:
+      - name: Initialize SHA-256 Git repository
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -98,6 +104,9 @@ jobs:
     name: Build macOS
     runs-on: macos-latest
     steps:
+      - name: Initialize SHA-256 Git repository
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
