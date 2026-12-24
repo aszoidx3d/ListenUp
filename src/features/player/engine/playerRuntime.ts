@@ -12,10 +12,7 @@ import { pitchShifter } from "./pitchShifter";
 import { FLAT_EQ, isEqActive } from "./equalizer";
 import { resolvePlaybackStream, type PlaybackStream } from "./streamResolver";
 import { logNowPlaying } from "./nowPlayingLog";
-import {
-  downloadAudioBytes,
-  isBotCheckError,
-} from "@/shared/youtube";
+import { downloadAudioBytes } from "@/shared/youtube";
 
 // error recovery tuning (see the audio "error" handler)
 const RECOVERY_HOLD_MS = 3000;

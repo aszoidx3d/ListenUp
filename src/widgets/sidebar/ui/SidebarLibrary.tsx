@@ -4,7 +4,6 @@ import { PlaylistFill } from "@mingcute/react";
 import { CoverCollage, usePlaylistsList } from "@/features/library";
 import { useCachedTracksStore } from "@/features/library/cached";
 import { useLikesCover } from "@/features/library/hooks/useLikesCover";
-import { useSavedTracks } from "@/features/library/saved/hooks/useSavedTracks";
 import cachedSongsCover from "@/assets/cached-songs-cover.svg";
 import localFilesCover from "@/assets/local-files-cover.svg";
 import CoverImage from "@/features/covers/ui/CoverImage";

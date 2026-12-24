@@ -34,8 +34,7 @@ function HomeFeed({ onRetry }: { onRetry: () => void }) {
     usePopularTracksAllTime(3);
   const { data: recentlyPlayed, isLoading: recentLoading } =
     useRecentlyPlayed(20);
-  const { data: related, isLoading: relatedLoading } =
-    useRelatedToListening(recentlyPlayed, 12);
+  const { data: related } = useRelatedToListening(recentlyPlayed, 12);
   const { items: popularAlbums, isLoading: albumsLoading } = usePopularAlbums();
   const { items: mostSaved, isLoading: savedLoading } = useMostSaved();
   const { data: dailyMixes, isLoading: mixesLoading } = useDailyMixes();
