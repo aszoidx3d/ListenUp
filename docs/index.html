@@ -362,6 +362,51 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     .download-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .download-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .download-group + .download-group { margin-top: 12px; }
+    .group-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--muted2); margin-right: 4px;
+    }
+    .btn.is-recommended { position: relative; }
+    .btn.is-recommended::after {
+      content: "For your device";
+      position: absolute; top: -10px; right: 12px;
+      font-size: 10px; font-weight: 700; letter-spacing: .04em;
+      color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 999px;
+    }
+    .download-row .btn { margin-top: 6px; }
+
+    /* OS highlight bar */
+    .os-strip { padding: 0 0 56px; }
+    .os-highlight {
+      background: linear-gradient(120deg, rgba(255,59,59,0.14), rgba(20,20,20,0.95) 55%);
+      border: 1px solid rgba(255,59,59,0.35);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .os-highlight-left { display: flex; align-items: center; gap: 16px; }
+    .os-icon {
+      width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      background: var(--accent); color: #fff;
+    }
+    .os-highlight .os-kicker {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+      color: #ff8f8f;
+    }
+    .os-highlight h3 { margin: 2px 0 0; font-size: 20px; letter-spacing: -0.02em; }
+    .os-highlight p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .os-highlight-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .os-switch { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .os-chip {
+      background: #161616; border: 1px solid #2b2b2b; color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .os-chip:hover { color: var(--text); border-color: #444; }
+    .os-chip.is-active { background: var(--accent-soft); border-color: rgba(255,59,59,0.5); color: #ff9b9b; }
 
     /* Footer */
     footer {
@@ -401,8 +446,25 @@
       .mock-title { font-size: 24px; }
       .player-song { font-size: 18px; }
       .section { padding: 56px 0; }
+      .os-highlight { padding: 18px; }
     }
   </style>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var platform = (navigator.userAgentData && navigator.userAgentData.platform) || "";
+      var s = (platform + " " + ua).toLowerCase();
+      var os =
+        /android/.test(s) ? "android" :
+        /iphone|ipad|ipod|ios/.test(s) ? "ios" :
+        /windows|win32|win64/.test(s) ? "windows" :
+        /macintosh|mac os x/.test(s) ? "macos" :
+        /linux|x11|cros/.test(s) ? "linux" : "unknown";
+      // iPadOS in desktop mode reports Macintosh; distinguish by touch support.
+      if (os === "macos" && navigator.maxTouchPoints > 1) os = "ios";
+      document.documentElement.setAttribute("data-os", os);
+    })();
+  </script>
 </head>
 <body>
   <nav class="nav">
@@ -415,7 +477,7 @@
         <a class="hide-mobile" href="#features">Features</a>
         <a class="hide-mobile" href="#screens">Preview</a>
         <a class="hide-mobile" href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
-        <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk" style="padding:10px 16px; font-size:14px;">Download APK</a>
+        <a id="nav-download" class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk" style="padding:10px 16px; font-size:14px;">Download APK</a>
       </div>
     </div>
   </nav>
@@ -428,9 +490,9 @@
           <h1>Music, lyrics, <span class="soft">no sign-in.</span></h1>
           <p class="lead">Listen Up is a simple music player with synced lyrics, local playlists, offline downloads, and background playback. Open it and start listening.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">
+            <a id="hero-download" class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 17v1a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Download ListenUp.apk
+              <span id="hero-download-label">Download ListenUp.apk</span>
             </a>
             <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.95c.85 0 1.7.12 2.5.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/></svg>
@@ -438,7 +500,7 @@
             </a>
           </div>
           <div class="hero-meta">
-            <span><strong>Android &amp; desktop</strong> builds</span>
+            <span><strong id="hero-os-meta">Android, iPhone &amp; desktop</strong> builds</span>
             <span class="dot"></span>
             <span><strong>No account</strong> needed</span>
             <span class="dot"></span>
@@ -739,21 +801,21 @@
         <div class="section-head">
           <div class="section-label">Install</div>
           <h2>Get Listen Up.</h2>
-          <p>Available for Android, iPhone, Windows, Linux, and macOS. No account required.</p>
-          <div class="download-row">
-            <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Android (APK)</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-unsigned.ipa">iPhone (IPA)</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-Setup-1.1.0.exe">Windows</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0.AppImage">Linux (AppImage)</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/listenup_1.1.0_amd64.deb">Linux (deb)</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-arm64.dmg">macOS (Apple Silicon)</a>
-            <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-x64.dmg">macOS (Intel)</a>
+          <p id="install-intro">We detected <strong id="detected-os-name">your device</strong> — showing the right download for you. Available for Android, iPhone, Windows, Linux, and macOS. No account required.</p>
+          <div class="download-row" id="download-list">
+            <a class="btn btn-primary" data-os="android" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Android (APK)</a>
+            <a class="btn btn-secondary" data-os="ios" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-unsigned.ipa">iPhone (IPA)</a>
+            <a class="btn btn-secondary" data-os="windows" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-Setup-1.1.0.exe">Windows</a>
+            <a class="btn btn-secondary" data-os="linux" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0.AppImage">Linux (AppImage)</a>
+            <a class="btn btn-secondary" data-os="linux" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/listenup_1.1.0_amd64.deb">Linux (deb)</a>
+            <a class="btn btn-secondary" data-os="macos" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-arm64.dmg">macOS (Apple Silicon)</a>
+            <a class="btn btn-secondary" data-os="macos" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-x64.dmg">macOS (Intel)</a>
           </div>
         </div>
 
         <div class="install-card">
           <div>
-            <ol class="steps">
+            <ol class="steps" id="install-steps">
               <li class="step">
                 <div class="step-num">1</div>
                 <div>
@@ -777,20 +839,42 @@
               </li>
             </ol>
             <div class="download-row">
-              <a class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download ListenUp.apk</a>
+              <a id="install-cta" class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download ListenUp.apk</a>
               <a class="btn btn-secondary" href="https://github.com/aszoidx3d/ListenUp/releases">Releases</a>
             </div>
           </div>
 
-          <div class="install-note">
+          <div class="install-note" id="install-note">
             <h3>Install with ADB</h3>
             <p>If you have a device connected with USB debugging, you can install from a computer:</p>
             <code>adb install -r ListenUp.apk</code>
             <p style="margin-top:14px; color:#8a8a8f; font-size:13px;">Package: <span style="color:#d4d4d8;">com.aszoidx3d.listenup</span></p>
-            <p style="margin-top:18px;"><strong>iPhone (iOS)</strong></p>
-            <p>Download <strong>Listen-Up-1.1.0-unsigned.ipa</strong> from Releases and sideload it with Sideloadly, AltStore, or ESign. The IPA is ad-hoc signed and does not require an App Store account.</p>
-            <a class="btn btn-secondary" style="margin-top:10px; padding:10px 16px; font-size:14px;" href="https://github.com/aszoidx3d/ListenUp/releases/latest/download/Listen-Up-1.1.0-unsigned.ipa">Download iPhone IPA</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="os-strip" id="os-highlight-section" aria-label="Your device download">
+      <div class="wrap">
+        <div class="os-highlight" id="os-highlight">
+          <div class="os-highlight-left">
+            <div class="os-icon" id="os-icon" aria-hidden="true"></div>
+            <div>
+              <div class="os-kicker">Recommended for your device</div>
+              <h3 id="os-highlight-title">Android</h3>
+              <p id="os-highlight-sub">ListenUp.apk · No account required</p>
+            </div>
+          </div>
+          <div class="os-highlight-actions">
+            <a id="os-highlight-btn" class="btn btn-primary" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download ListenUp.apk</a>
+          </div>
+        </div>
+        <div class="os-switch" id="os-switch" aria-label="Choose another operating system">
+          <button type="button" class="os-chip" data-os="android">Android</button>
+          <button type="button" class="os-chip" data-os="ios">iPhone / iPad</button>
+          <button type="button" class="os-chip" data-os="windows">Windows</button>
+          <button type="button" class="os-chip" data-os="linux">Linux</button>
+          <button type="button" class="os-chip" data-os="macos">macOS</button>
         </div>
       </div>
     </section>
@@ -806,9 +890,265 @@
       </div>
       <div class="footer-links">
         <a href="https://github.com/aszoidx3d/ListenUp">GitHub</a>
-        <a href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download APK</a>
+        <a id="footer-download" href="https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk">Download for Android</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var REL = "https://github.com/aszoidx3d/ListenUp/releases/latest/download/";
+      var APK = "https://github.com/aszoidx3d/ListenUp/raw/main/ListenUp.apk";
+      var ALL = "https://github.com/aszoidx3d/ListenUp/releases";
+      var OS = {
+        android: {
+          name: "Android",
+          nav: "Download APK",
+          cta: "Download ListenUp.apk",
+          file: "ListenUp.apk",
+          url: APK,
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 18h6M12 5v.01"/></svg>',
+          files: [{ label: "Android (APK)", url: APK }],
+          steps: [
+            ["Download the APK", "Get the latest <strong>ListenUp.apk</strong> from the GitHub repository."],
+            ["Allow installation", "If Android asks, allow your browser or file manager to install unknown apps."],
+            ["Open Listen Up", "Install the app, open it, and start searching for music. No account required."]
+          ],
+          noteTitle: "Install with ADB",
+          noteBody: "If you have a device connected with USB debugging, you can install from a computer:",
+          noteCode: "adb install -r ListenUp.apk",
+          noteFoot: "Package: com.aszoidx3d.listenup"
+        },
+        ios: {
+          name: "iPhone / iPad",
+          nav: "Download IPA",
+          cta: "Download iPhone IPA",
+          file: "Listen-Up-1.1.0-unsigned.ipa",
+          url: REL + "Listen-Up-1.1.0-unsigned.ipa",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>',
+          files: [{ label: "iPhone / iPad (IPA)", url: REL + "Listen-Up-1.1.0-unsigned.ipa" }],
+          steps: [
+            ["Download the IPA", "Get <strong>Listen-Up-1.1.0-unsigned.ipa</strong> from the GitHub release."],
+            ["Sideload it", "Open the IPA in Sideloadly, AltStore, or ESign and install it on your iPhone."],
+            ["Open Listen Up", "Trust the app if iOS asks, then start listening. No account or App Store needed."]
+          ],
+          noteTitle: "Sideload without the App Store",
+          noteBody: "The IPA is ad-hoc signed for sideloading with Sideloadly, AltStore, or ESign. Requires iOS 15 or newer.",
+          noteCode: null,
+          noteFoot: "Bundle ID: com.aszoidx3d.listenup"
+        },
+        windows: {
+          name: "Windows",
+          nav: "Download for Windows",
+          cta: "Download for Windows",
+          file: "Listen-Up-Setup-1.1.0.exe",
+          url: REL + "Listen-Up-Setup-1.1.0.exe",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="8" rx="1"/><rect x="13" y="4" width="8" height="8" rx="1"/><rect x="3" y="14" width="8" height="8" rx="1"/><rect x="13" y="14" width="8" height="8" rx="1"/></svg>',
+          files: [{ label: "Windows installer (.exe)", url: REL + "Listen-Up-Setup-1.1.0.exe" }],
+          steps: [
+            ["Download the installer", "Get <strong>Listen-Up-Setup-1.1.0.exe</strong> from the GitHub release."],
+            ["Run the setup", "Double-click the installer and follow the on-screen steps."],
+            ["Open Listen Up", "Launch Listen Up from Start Menu or your desktop. No account required."]
+          ],
+          noteTitle: "Windows 10 / 11",
+          noteBody: "64-bit NSIS installer. Includes background playback and media key controls.",
+          noteCode: null,
+          noteFoot: "Version 1.1.0"
+        },
+        linux: {
+          name: "Linux",
+          nav: "Download for Linux",
+          cta: "Download Linux (AppImage)",
+          file: "Listen-Up-1.1.0.AppImage",
+          url: REL + "Listen-Up-1.1.0.AppImage",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 9 3 3-3 3M13 15h3"/></svg>',
+          files: [
+            { label: "Linux (AppImage)", url: REL + "Listen-Up-1.1.0.AppImage" },
+            { label: "Linux (deb)", url: REL + "listenup_1.1.0_amd64.deb" }
+          ],
+          steps: [
+            ["Download the package", "Pick the <strong>AppImage</strong> for any distro, or the <strong>deb</strong> for Debian / Ubuntu."],
+            ["Make it executable", "For the AppImage, run <code>chmod +x Listen-Up-1.1.0.AppImage</code> and double-click it."],
+            ["Open Listen Up", "Start listening. No account required."]
+          ],
+          noteTitle: "AppImage or deb",
+          noteBody: "For deb packages you can also install from the terminal:",
+          noteCode: "sudo apt install ./listenup_1.1.0_amd64.deb",
+          noteFoot: "x86_64 · Version 1.1.0"
+        },
+        macos: {
+          name: "macOS",
+          nav: "Download for macOS",
+          cta: "Download for macOS",
+          file: "Listen-Up-1.1.0-arm64.dmg",
+          url: REL + "Listen-Up-1.1.0-arm64.dmg",
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5-1 3.5-.5 4.2.8 1.5-.3 3 .6 3.5 2.2 1.6.7 2.3 2.6 1.5 4.2.3 2.8-1.7 5.3-4.3 6.3-1.2.5-2.4.3-3.4-.3-1 .6-2.2.8-3.4.3-2.6-1-4.6-3.5-4.3-6.3-.8-1.6-.1-3.5 1.5-4.2.5-1.6 2-2.5 3.5-2.2.7-1.3 2.7-1.8 4.2-.8Z"/><path d="M14.5 7.5c-1.2.5-1.8 1.5-1.8 2.8 0 1.2.7 2.2 1.8 2.6"/></svg>',
+          files: [
+            { label: "macOS (Apple Silicon)", url: REL + "Listen-Up-1.1.0-arm64.dmg" },
+            { label: "macOS (Intel)", url: REL + "Listen-Up-1.1.0-x64.dmg" }
+          ],
+          steps: [
+            ["Download the DMG", "Choose <strong>Apple Silicon</strong> for M-series Macs or <strong>Intel</strong> for Intel Macs."],
+            ["Drag to Applications", "Open the DMG and drag Listen Up into your Applications folder."],
+            ["Open Listen Up", "Launch it from Applications or Spotlight. No account required."]
+          ],
+          noteTitle: "macOS 11 or newer",
+          noteBody: "Universal builds for Apple Silicon (arm64) and Intel (x64), with background playback.",
+          noteCode: null,
+          noteFoot: "Version 1.1.0"
+        }
+      };
+      var order = ["android", "ios", "windows", "linux", "macos"];
+      var detected = document.documentElement.getAttribute("data-os");
+      var active = OS[detected] ? detected : null;
+      var manual = false;
+
+      function byId(id) { return document.getElementById(id); }
+      function makeLink(label, url, cls, recommended) {
+        var a = document.createElement("a");
+        a.className = "btn " + cls + (recommended ? " is-recommended" : "");
+        a.href = url;
+        a.textContent = label;
+        return a;
+      }
+
+      function render() {
+        var cfg = active ? OS[active] : null;
+        var url = cfg ? cfg.url : ALL;
+        var cta = cfg ? cfg.cta : "Download Listen Up";
+        var nav = cfg ? cfg.nav : "All downloads";
+
+        byId("nav-download").textContent = nav;
+        byId("nav-download").href = url;
+        byId("hero-download-label").textContent = cta;
+        byId("hero-download").href = url;
+        byId("hero-os-meta").textContent = cfg ? cfg.name + " & more" : "Android, iPhone & desktop";
+        byId("install-cta").textContent = cta;
+        byId("install-cta").href = url;
+        byId("footer-download").textContent = cfg ? "Download for " + cfg.name : "All downloads";
+        byId("footer-download").href = url;
+
+        var intro = byId("install-intro");
+        var osName = byId("detected-os-name");
+        intro.textContent = "";
+        intro.appendChild(document.createTextNode(cfg ? (manual ? "Showing downloads for " : "We detected ") : "Choose your platform — "));
+        osName.textContent = cfg ? cfg.name : "we could not detect your OS";
+        intro.appendChild(osName);
+        intro.appendChild(document.createTextNode(
+          cfg ? (manual ? ". " : " — showing the right download for you. ") : ". "
+        ));
+        intro.appendChild(document.createTextNode("Available for Android, iPhone, Windows, Linux, and macOS. No account required."));
+
+        var list = byId("download-list");
+        list.textContent = "";
+        if (cfg) {
+          var rec = document.createElement("div");
+          rec.className = "download-group";
+          var recLabel = document.createElement("span");
+          recLabel.className = "group-label";
+          recLabel.textContent = cfg.name + " · for your device";
+          rec.appendChild(recLabel);
+          cfg.files.forEach(function (f, i) {
+            rec.appendChild(makeLink(f.label, f.url, i === 0 ? "btn-primary" : "btn-secondary", i === 0));
+          });
+          list.appendChild(rec);
+
+          var others = document.createElement("div");
+          others.className = "download-group";
+          var otherLabel = document.createElement("span");
+          otherLabel.className = "group-label";
+          otherLabel.textContent = "Other platforms";
+          others.appendChild(otherLabel);
+          order.forEach(function (key) {
+            if (key === active) return;
+            OS[key].files.forEach(function (f) {
+              others.appendChild(makeLink(f.label, f.url, "btn-secondary", false));
+            });
+          });
+          list.appendChild(others);
+        } else {
+          order.forEach(function (key) {
+            var group = document.createElement("div");
+            group.className = "download-group";
+            var gLabel = document.createElement("span");
+            gLabel.className = "group-label";
+            gLabel.textContent = OS[key].name;
+            group.appendChild(gLabel);
+            OS[key].files.forEach(function (f) {
+              group.appendChild(makeLink(f.label, f.url, "btn-secondary", false));
+            });
+            list.appendChild(group);
+          });
+        }
+
+        var steps = byId("install-steps");
+        steps.textContent = "";
+        (cfg ? cfg.steps : [
+          ["Choose your platform", "Pick Android, iPhone, Windows, Linux, or macOS above."],
+          ["Download Listen Up", "Get the matching build from the GitHub release."],
+          ["Open Listen Up", "Install and start listening. No account required."]
+        ]).forEach(function (s, i) {
+          var li = document.createElement("li");
+          li.className = "step";
+          var num = document.createElement("div");
+          num.className = "step-num";
+          num.textContent = String(i + 1);
+          var body = document.createElement("div");
+          var h3 = document.createElement("h3");
+          h3.textContent = s[0];
+          var p = document.createElement("p");
+          p.innerHTML = s[1];
+          body.appendChild(h3);
+          body.appendChild(p);
+          li.appendChild(num);
+          li.appendChild(body);
+          steps.appendChild(li);
+        });
+
+        var note = byId("install-note");
+        note.textContent = "";
+        var nTitle = document.createElement("h3");
+        nTitle.textContent = cfg ? cfg.noteTitle : "All platforms";
+        var nBody = document.createElement("p");
+        nBody.textContent = cfg ? cfg.noteBody : "Every build is available on the GitHub Releases page, with SHA-256 checksums.";
+        note.appendChild(nTitle);
+        note.appendChild(nBody);
+        if (cfg && cfg.noteCode) {
+          var code = document.createElement("code");
+          code.textContent = cfg.noteCode;
+          note.appendChild(code);
+        }
+        if (cfg && cfg.noteFoot) {
+          var foot = document.createElement("p");
+          foot.style.marginTop = "14px";
+          foot.style.color = "#8a8a8f";
+          foot.style.fontSize = "13px";
+          foot.textContent = cfg.noteFoot;
+          note.appendChild(foot);
+        }
+
+        byId("os-icon").innerHTML = cfg ? cfg.icon : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+        byId("os-highlight-title").textContent = cfg ? "Listen Up for " + cfg.name : "Choose your platform";
+        byId("os-highlight-sub").textContent = cfg ? cfg.file + " · No account required" : "Android, iPhone, Windows, Linux & macOS · No account required";
+        var hBtn = byId("os-highlight-btn");
+        hBtn.textContent = cta;
+        hBtn.href = url;
+
+        Array.prototype.forEach.call(document.querySelectorAll("#os-switch .os-chip"), function (chip) {
+          chip.classList.toggle("is-active", chip.getAttribute("data-os") === active);
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("#os-switch .os-chip"), function (chip) {
+        chip.addEventListener("click", function () {
+          active = chip.getAttribute("data-os");
+          manual = true;
+          document.documentElement.setAttribute("data-os", active);
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>
