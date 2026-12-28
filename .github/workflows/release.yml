@@ -141,9 +141,68 @@ jobs:
             release/*.zip
           if-no-files-found: error
 
+  build-ios:
+    name: Build iOS (iPhone IPA)
+    runs-on: macos-latest
+    steps:
+      - name: Initialize SHA-256 Git repository
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync web assets into iOS project
+        run: pnpm run ios:sync
+        env:
+          VITE_API_URL: https://api.listenup.fun
+          VITE_COVERS_PROXY_URL: https://covers.listenup.fun
+
+      - name: Build unsigned iOS app
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -target App \
+            -configuration Release -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Package ad-hoc IPA for sideloading
+        working-directory: ios/App
+        run: |
+          APP="build/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP"
+          codesign --force --deep --sign - "$APP"
+          rm -rf Payload "Listen-Up-${GITHUB_REF_NAME#v}-unsigned.ipa"
+          mkdir -p Payload
+          cp -R "$APP" "Payload/Listen Up.app"
+          zip -qry "Listen-Up-${GITHUB_REF_NAME#v}-unsigned.ipa" Payload
+          ls -lh "Listen-Up-${GITHUB_REF_NAME#v}-unsigned.ipa"
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: |
+            ios/App/*.ipa
+          if-no-files-found: error
+
   publish-release:
     name: Publish Release
-    needs: [build-linux, build-windows, build-macos]
+    needs: [build-linux, build-windows, build-macos, build-ios]
     runs-on: ubuntu-latest
     environment: release
     if: startsWith(github.ref, 'refs/tags/')
@@ -156,7 +215,7 @@ jobs:
       - name: Write checksums
         run: |
           cd artifacts
-          sha256sum */*.AppImage */*.deb */*.exe */*.dmg */*.zip 2>/dev/null | sed 's#  [^/]*/#  #' > SHA256SUMS.txt
+          sha256sum */*.AppImage */*.deb */*.exe */*.dmg */*.zip */*.ipa 2>/dev/null | sed 's#  [^/]*/#  #' > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish to GitHub Release
@@ -169,6 +228,7 @@ jobs:
             artifacts/windows-installer/*.exe
             artifacts/macos-packages/*.dmg
             artifacts/macos-packages/*.zip
+            artifacts/ios-ipa/*.ipa
             artifacts/SHA256SUMS.txt
           fail_on_unmatched_files: false
         env:
